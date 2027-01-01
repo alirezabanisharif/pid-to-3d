@@ -156,15 +156,33 @@ One HTML file that opens in a browser.
 
 ## Install
 
-**As a Claude plugin** (Claude desktop / claude.ai): download `pid-to-3d-plugin-<version>.zip`
-from the [latest release](https://github.com/alirezabanisharif/pid-to-3d/releases/latest)
-(not GitHub's green "Download ZIP" button), then in Claude: *Plugins -> Add -> Upload a plugin*.
+Everything comes straight from this repository; no GitHub account is needed.
+
+**In Claude** (claude.ai or the desktop app): *Customize -> Plugins -> Add -> Add marketplace*, enter
+`alirezabanisharif/pid-to-3d`, then add the plugin **pid-to-3d** from it. Or download the
+[zip of this repository](https://github.com/alirezabanisharif/pid-to-3d/archive/refs/heads/main.zip) and use
+*Add -> Upload plugin*.
+
+**In Claude Code**:
+
+```
+/plugin marketplace add alirezabanisharif/pid-to-3d
+/plugin install pid-to-3d@pid-to-3d
+```
+
 Then ask, for example: *"Make the 3D piping of this unit from the P&ID and the layout."*
 
 **As a Python package**:
 
 ```bash
 pip install git+https://github.com/alirezabanisharif/pid-to-3d.git
+```
+
+To run the example, get its files too:
+
+```bash
+git clone https://github.com/alirezabanisharif/pid-to-3d.git
+cd pid-to-3d
 E=skills/pid-to-3d/examples/flare-ko-drum
 pid23d --pid $E/flare-ko-drum-pid_model.json --layout $E/flare_ko_drum_unit_routing_input.json \
        --config $E/flare_piping.yaml -o out
@@ -182,6 +200,7 @@ pid23d --pid unit_model.json --layout unit_routing_input.json --config piping.ya
 `--iso` runs [pcf-to-iso](https://github.com/alirezabanisharif/pcf-to-iso) on the PCF files of the run and puts the
 drawings in `out/<name>_iso`. The two stay separate tools: each also works alone. pcf-to-iso must be installed or
 lie next to this repository; otherwise give its folder with `--iso-tool`. `--iso-config` is its config (title block).
+pcf-to-iso is not public yet; everything else here works without it.
 
 ### No plot plan yet
 

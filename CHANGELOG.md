@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+* Installs straight from this repository, in Claude, Claude Code or with pip; see the README.
+* Fixed: the plugin installed from the marketplace but did not load (conflicting component lists in its two manifests).
+
 ## 0.11.0 - 2026-12-29
 
 * **Equipment library** (`library`): valves and equipment measured once, each with its source, for every project. It is a file
