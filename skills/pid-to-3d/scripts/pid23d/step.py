@@ -729,5 +729,13 @@ def model_to_step(model, path, name="piping", equipment=True):
                 h = p[2] - r - 0.1
                 if h > 0.05:
                     w.box([p[0], p[1], h / 2], (0.15, 0.15, h), name="support post")
+    for p in model.get("platforms") or []:
+        for layer, mats, colour in (("steel", ("steel", "bolt"), STEEL), ("grating", ("grate",), (0.62, 0.66, 0.70)),
+                                    ("rails and ladder", ("guard", "wheel"), (0.89, 0.70, 0.24))):
+            w.group(f"{p['mark']} REMOVABLE PLATFORM {layer}", colour)
+            for q in p["parts"]:
+                for s in q["shapes"]:
+                    if s["m"] in mats:
+                        w.shape(s, f"{p['mark']} {q['name']}")
     proj = model.get("project", {})
     return w.write(path, name, org=proj.get("company", ""))

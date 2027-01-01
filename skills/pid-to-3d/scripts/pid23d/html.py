@@ -48,10 +48,11 @@ details{margin:2px 0}summary{cursor:pointer;padding:3px 6px}
 <div class="bar" id="bar">
 <button data-v="iso" class="on">Iso</button><button data-v="plan">Plan</button><button data-v="north">North</button>
 <button data-v="south">South</button><button data-v="east">East</button><button data-v="west">West</button>
-<button id="beq">Equipment</button><button id="bins"></button><button id="bx"></button><button id="bms">Measure</button>
+<button id="beq">Equipment</button><button id="bpf"></button><button id="bins"></button><button id="bx"></button><button id="bms">Measure</button>
 </div><div id="measure"></div><div id="info"></div></div>
 <aside id="side"><h1 id="t"></h1><div class="sub" id="st"></div>
 <h2>Service colours</h2><div class="leg" id="legend"></div>
+<h2 id="pfh">Removable platforms</h2><div id="pflist"></div>
 <h2 id="insh">Insulation</h2><div class="sub" id="inslist"></div>
 <h2 id="xh">Inside the equipment</h2><div id="xlist"></div>
 <h2>Lines</h2><div class="sub" id="isohint"></div><div id="lines"></div>
@@ -167,7 +168,7 @@ function mesh(s,m){const key=s.b+'/'+s.i+'/'+s.j; if(!BG.has(key)){const {v,f}=D
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3)); BG.set(key,g);}
  const o=new THREE.Mesh(BG.get(key),m); o.applyMatrix4(new THREE.Matrix4().makeBasis(V(s.x),V(s.y),V(s.z)).setPosition(V(s.o))); return o;}
 const SHAPE={mesh,lathe,disc,bolts,ring,box:brick,turn,plate,tubes,loft};
-const SM={casing:['#5d8fc9'],steel:['#7d8794'],motor:['#55657a',{metalness:.25}],guard:['#e3b23c'],pipe:['#7d8794'],flange:['#8f99a5',{metalness:.45}],bolt:['#3b4048',{metalness:.5}],valve:['#7f8894',{metalness:.3}],wheel:['#c0392b'],actuator:['#f2c230'],plate:['#eef0f2'],vessel:['#c9d3df',{metalness:.25}],tube:['#c8814a',{metalness:.35,side:THREE.DoubleSide}],plate2:['#7c8b9c',{metalness:.3}],baffle:['#4b86b4'],rod:['#4a4f57',{side:THREE.DoubleSide}],guess:['#b79bd0',{side:THREE.DoubleSide}],guess2:['#7d5aa6',{side:THREE.DoubleSide}]};
+const SM={casing:['#5d8fc9'],steel:['#7d8794'],motor:['#55657a',{metalness:.25}],guard:['#e3b23c'],grate:['#9aa5b1',{metalness:.35}],pipe:['#7d8794'],flange:['#8f99a5',{metalness:.45}],bolt:['#3b4048',{metalness:.5}],valve:['#7f8894',{metalness:.3}],wheel:['#c0392b'],actuator:['#f2c230'],plate:['#eef0f2'],vessel:['#c9d3df',{metalness:.25}],tube:['#c8814a',{metalness:.35,side:THREE.DoubleSide}],plate2:['#7c8b9c',{metalness:.3}],baffle:['#4b86b4'],rod:['#4a4f57',{side:THREE.DoubleSide}],guess:['#b79bd0',{side:THREE.DoubleSide}],guess2:['#7d5aa6',{side:THREE.DoubleSide}]};
 const paint=s=>s.col?mat(s.col,{metalness:.2,side:THREE.DoubleSide}):mat(...SM[s.m]);
 function draw(list,put){for(const s of list){const o=SHAPE[s.k](s,paint(s)); for(const q of o.isGroup?[...o.children]:[o]){q.castShadow=true;q.receiveShadow=true;put(q);}}}
 function box(c,s,m){const o=new THREE.Mesh(new THREE.BoxGeometry(s[0],s[1],s[2]),m);o.position.set(c[0],c[1],c[2]);o.castShadow=true;o.receiveShadow=true;return o;}
@@ -280,6 +281,13 @@ for(const s of D.supports){ const p=s.at; const r=0.5*(sizeOD('DN'+({0.5:15,0.75
  const shoe=box([p[0],p[1],p[2]-r-0.05],[0.25,0.25,0.1],supM); shoe.userData={kind:'support',tag:s.tag,name:s.type}; pipeGroup.add(shoe);
  if(!/rack/.test(s.type)){ const h=p[2]-r-0.1; if(h>0.05){const post=box([p[0],p[1],h/2],[0.15,0.15,h],supM); post.userData=shoe.userData; pipeGroup.add(post);} } }
 
+// ---------------------------------------------------------------- removable platforms
+const pfGroup=new THREE.Group(); scene.add(pfGroup); const PF=D.platforms||[];
+for(const p of PF) for(const q of p.parts) draw(q.shapes,o=>{o.userData={kind:'platform',tag:p.mark,part:q.name,p}; pfGroup.add(o);});
+// the floor is grating: bars drawn on its top
+for(const p of PF){const [x0,y0,x1,y1]=p.rect, z=p.floor_el+.002, P=[]; for(let x=x0+.03;x<x1;x+=.034)P.push(x,y0,z,x,y1,z); for(let y=y0+.05;y<y1;y+=.1)P.push(x0,y,z,x1,y,z);
+ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); const o=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#4d5763',transparent:true,opacity:.55})); o.userData={pass:true}; pfGroup.add(o);}
+
 // ---------------------------------------------------------------- views
 function fit(dir){const bb=new THREE.Box3().setFromObject(pipeGroup).union(new THREE.Box3().setFromObject(eqGroup));
  const c=bb.getCenter(new THREE.Vector3()), r=bb.getSize(new THREE.Vector3()).length()*0.55;
@@ -296,13 +304,20 @@ if(insLines.size){bins.onclick=()=>setIns((insMode+1)%3); setIns(0);
  document.getElementById('inslist').innerHTML='The grey shell around these pipes is their insulation, not a shadow. Switch it with the button Insulation.'+[...insLines].map(([t,v])=>`<div><span class="tag">${t}</span> ${Math.round(v*1000)} mm</div>`).join('');}
 else {bins.remove(); document.getElementById('insh').remove();}
 
+const bpf=document.getElementById('bpf');
+if(PF.length){const setPf=on=>{pfGroup.visible=on; bpf.textContent='Platforms: '+(on?'on':'removed'); bpf.classList.toggle('on',on);}; bpf.onclick=()=>setPf(!pfGroup.visible); setPf(true); window.__platforms=setPf;
+ document.getElementById('pflist').innerHTML='<div class="sub">For the valves that nobody reaches from grade. Bolted together, nothing welded to the equipment: take them away with the button Platforms.</div>';
+ for(const p of PF){const el=document.createElement('div'); el.className='iss'; el.innerHTML=`<span class="tag">${p.mark}</span> removable, floor EL ${p.floor_el.toFixed(2)}, ${p.size.map(v=>v.toFixed(2)).join(' x ')} m<div class="sub">${p.on}</div>`+p.valves.map(v=>`<div><span class="tag">${v.item||v.line}</span> ${v.type} ${v.size}": handwheel ${v.above_floor.toFixed(2)} m above the floor</div>`).join('');
+  el.style.cursor='pointer'; el.onclick=()=>{setPf(true); const [a,b,c,d]=p.rect; window.__look([(a+c)/2,(b+d)/2,p.floor_el+.3],[-1,-1.2,.6],6+Math.hypot(c-a,d-b)*1.6);}; document.getElementById('pflist').appendChild(el);}}
+else {bpf.remove(); document.getElementById('pfh').remove();}
+
 // ---------------------------------------------------------------- X-ray
 let xMode=0, alone=null; const bx=document.getElementById('bx');
 function xSide(){for(const X of XR.values()){const s=X.side.dot(camera.position.clone().sub(X.o))>=0?1:2; X.g.cut1.visible=xMode===2&&s===1; X.g.cut2.visible=xMode===2&&s===2;
   X.plane.normal.copy(X.side).multiplyScalar(s===1?-1:1); X.plane.constant=-X.plane.normal.dot(X.o);}}
 function setX(k){xMode=k; for(const X of XR.values()){X.g.whole.visible=k===0; X.g.ghost.visible=k===1; X.g.cut.visible=k===2; X.g.inner.visible=k>0; if(X.label)X.label.visible=k>0;} xSide();
  bx.textContent='X-ray: '+['off','see-through','cutaway'][k]; bx.classList.toggle('on',k>0);}
-function only(t){alone=t; const X=XR.get(t); pipeGroup.visible=!X; for(const o of eqGroup.children)o.visible=!X||o===X.top; document.querySelectorAll('#xlist .iss').forEach(q=>{const on=q.dataset.t===t; q.style.borderColor=on?'var(--acc)':''; q.querySelector('button').textContent=on?'Show the plant':'Show alone';});
+function only(t){alone=t; const X=XR.get(t); pipeGroup.visible=!X; pfGroup.visible=!X&&!bpf.textContent.includes('removed'); for(const o of eqGroup.children)o.visible=!X||o===X.top; document.querySelectorAll('#xlist .iss').forEach(q=>{const on=q.dataset.t===t; q.style.borderColor=on?'var(--acc)':''; q.querySelector('button').textContent=on?'Show the plant':'Show alone';});
  if(X){if(!xMode)setX(2); const d=X.side.clone().multiplyScalar(1.3).add(new THREE.Vector3(0,0,.55)).add(X.side.clone().cross(new THREE.Vector3(0,0,1)).multiplyScalar(.5)); window.__look(X.mid.toArray(),d.toArray(),Math.max(2.2,X.size*2.9));}}
 if(XR.size){bx.onclick=()=>setX((xMode+1)%3); setX(0);
  for(const [t,X] of XR){const el=document.createElement('div'); el.className='iss'; el.dataset.t=t; el.innerHTML=`<span class="tag">${t}</span> ${X.guess?'<b style="color:#5c3a82">illustrative</b>':'<b>from the drawing</b>'}<button class="isob">Show alone</button><div class="sub">${X.note}</div>`;
@@ -341,7 +356,7 @@ let measuring=false, mpts=[], mline=null; const mbox=document.getElementById('me
 document.getElementById('bms').onclick=e=>{measuring=!measuring; mpts=[]; e.target.classList.toggle('on',measuring); mbox.style.display=measuring?'block':'none'; mbox.textContent='Click two points'; if(mline){scene.remove(mline);mline=null}};
 function fmt(v){return typeof v==='number'?(Math.round(v*1000)/1000):v}
 canvas.addEventListener('click',ev=>{const r=canvas.getBoundingClientRect(); mouse.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);
- ray.setFromCamera(mouse,camera); const hits=ray.intersectObjects([...pipeGroup.children,...eqGroup.children],true).filter(h=>{if(h.object.userData.pass)return false; for(let o=h.object;o;o=o.parent)if(!o.visible)return false; return !(h.object.material.clippingPlanes||[]).some(p=>p.distanceToPoint(h.point)<0);});
+ ray.setFromCamera(mouse,camera); const hits=ray.intersectObjects([...pipeGroup.children,...eqGroup.children,...pfGroup.children],true).filter(h=>{if(h.object.userData.pass)return false; for(let o=h.object;o;o=o.parent)if(!o.visible)return false; return !(h.object.material.clippingPlanes||[]).some(p=>p.distanceToPoint(h.point)<0);});
  if(measuring){ if(!hits.length)return; mpts.push(hits[0].point.clone()); if(mpts.length===2){const [a,b]=mpts; const d=b.clone().sub(a);
    if(mline)scene.remove(mline); mline=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:0x000000})); scene.add(mline);
    mbox.textContent=`L ${d.length().toFixed(3)} m · dE ${d.x.toFixed(3)} · dN ${d.y.toFixed(3)} · dEL ${d.z.toFixed(3)}`; mpts=[];} else mbox.textContent='Click the second point'; return;}
@@ -349,9 +364,10 @@ canvas.addEventListener('click',ev=>{const r=canvas.getBoundingClientRect(); mou
  const u=hits[0].object.userData; let rows=[];
  if(u.kind==='component'){ rows=[['Line',u.tag],['Item',u.type+((u.vtype||u.ikind)?' ('+(u.vtype||u.ikind)+')':'')],['Size',u.size+'"'+(u.size2?' x '+u.size2+'"':'')],['Class',u.cls]];
   if(u.item_tag)rows.push(['Tag',u.item_tag]); if(u.pos)rows.push(['Position',u.pos]); if(u.skey)rows.push(['SKEY',u.skey]);
-  if(u.handwheel_el!==undefined)rows.push(['Handwheel EL',u.handwheel_el+' m']); if(u.vdim)rows.push(['Height above centreline',fmt(u.vdim.H)+' m']); if(u.bolting)rows.push(['Stud bolts',u.bolting]); if(u.ins>0)rows.push(['Insulation',Math.round(u.ins*1000)+' mm']); if(u.instrument)rows.push(['Instrument',u.instrument]);
+  if(u.handwheel_el!==undefined)rows.push(['Handwheel EL',u.handwheel_el+' m']); if(u.platform)rows.push(['Worked from',u.platform+', '+u.above_floor.toFixed(2)+' m above its floor']); if(u.vdim)rows.push(['Height above centreline',fmt(u.vdim.H)+' m']); if(u.bolting)rows.push(['Stud bolts',u.bolting]); if(u.ins>0)rows.push(['Insulation',Math.round(u.ins*1000)+' mm']); if(u.instrument)rows.push(['Instrument',u.instrument]);
   if(u.ep1)rows.push(['From',u.ep1.map(fmt).join(', ')]); if(u.ep2)rows.push(['To',u.ep2.map(fmt).join(', ')]); }
  else if(u.kind==='internal') rows=[['Part',u.part],['Source',u.guess?'illustrative, not from a drawing':u.src]].concat(u.note?[['Note',u.note]]:[]);
+ else if(u.kind==='platform') rows=[['Part',u.part],['Platform','removable: bolted, nothing welded to the equipment'],['Floor','EL '+u.p.floor_el.toFixed(2)+', '+u.p.size.map(v=>v.toFixed(2)).join(' x ')+' m'],['Stands on',u.p.on],...u.p.valves.map(v=>['For',(v.item||v.line)+' '+v.type+' '+v.size+'", '+v.above_floor.toFixed(2)+' m above the floor'])];
  else rows=[['Tag',u.tag],['Name',u.name||''],['Type',u.type||u.kind]].concat(u.size?[['Size',u.size]]:[]);
  info.innerHTML=`<b>${u.kind==='component'?u.tag:u.tag}</b><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`+(u.kind==='component'&&ISO[u.tag]?`<button class="isob" id="openiso">Open isometric</button>`:''); info.style.display='block';
  const oi=document.getElementById('openiso'); if(oi) oi.onclick=()=>showIso(u.tag);

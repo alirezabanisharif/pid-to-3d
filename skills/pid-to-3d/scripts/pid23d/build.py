@@ -1,5 +1,6 @@
 """Build the 3D piping model: P&ID topology + layout positions -> routed lines with
 fittings, flanges, valves and instruments at standard dimensions."""
+import copy
 import json
 import math
 import re
@@ -9,6 +10,7 @@ import numpy as np
 from . import standards as S
 from . import equipment, structure, vendor
 from .pidgraph import BREAKS, INLINE, PIDGraph, parse_tag
+from .envelope import VERTICAL, deepest, points, solids, wheel_points
 from .router import BEND, DIRS, Router, dir_index, on_axis, simplify
 from .shapes import SMALL, sized, valve_size, valve_sizes
 
@@ -36,8 +38,10 @@ class Issue(list):
 
 
 class Model3D:
-    def __init__(self, pid_model, routing_input, config=None):
+    def __init__(self, pid_model, routing_input, config=None, spools=None):
         self.cfg = config or {}
+        self.spools = {**(self.cfg.get("spools") or {}), **(spools or {})}      # nozzle node: pipe between nozzle and valve, m
+        self._again = None if spools else (copy.deepcopy(pid_model), copy.deepcopy(routing_input), config)
         S.clear_classes()
         for src in (pid_model.get("classes"), self.cfg.get("classes")):
             S.set_classes(src)
@@ -61,6 +65,9 @@ class Model3D:
         self.noz = {}
         for n in self.ri["nozzles"]:
             self.noz.setdefault(n["equipment"], []).append(n)
+            e = self.eq.get(n["equipment"])
+            if e and e["type"] in VERTICAL and n["dir"][2] < -0.9 and n["EL"] > e.get("base_el", 0.0) + 0.05 and not e.get("vendor"):
+                e["bottom_el"] = round(n["EL"] + 0.02, 3)            # the layout gives the skirt: the shell starts at the bottom nozzle
 
     # ================================================================ mapping
     def map_nozzle(self, node):
@@ -266,7 +273,8 @@ class Model3D:
         self._complete()
         self._supports()
         self._number_supports()
-        self._checks()
+        if self._checks() is False:                 # built again with a spool under a valve
+            return self
         for (what, cls, size), used in S.GAPS.items():
             self.issues.add("WARN", cls or what, f"no {what} {S.size_text(size, cls)} in the "
                             f"{S.rating_text(cls) + ' ' if cls else ''}table: the dimension of "
@@ -575,7 +583,7 @@ class Model3D:
             local.append(it)
         need = self.zone_length(local, cls)
         fl = S.flange(t["size"], cls, self._nozzle_rating(t, cls))["y"] if t["kind"] == "nozzle" else 0.0
-        need += fl
+        need += fl + self.spools.get(t["id"], 0.0)
         if t.get("pump_suction"):
             need += S.RULES["pump_suction_straight"] * S.od_m(t["size"])
             t["min_straight"] = need
@@ -1208,6 +1216,9 @@ class Model3D:
             icls, irt = self._icls(it, cls), self._irating(it, cls)
             y = S.flange(s_big, icls, irt)["y"] if flg else 0.0
             mate = (s_big, irt or S.rating_of(icls)) if flg else None
+            if nozzle_joint and not placed and cursor < 1e-6 and self.spools.get(term.get("id")):
+                cursor = S.flange(it["size_before"], term.get("cls", cls), self._nozzle_rating(term, cls))["y"] + self.spools[term["id"]]
+                nozzle_joint = False
             if flg and nozzle_joint and not placed and cursor < 1e-6 and self._nozzle_rating(term, cls):
                 # the item's flange does not mate with the nozzle: nozzle flange, pup piece, item
                 cursor = S.flange(it["size_before"], term.get("cls", cls), self._nozzle_rating(term, cls))["y"] + 0.05
@@ -1629,30 +1640,92 @@ class Model3D:
 
     # ================================================================ checks
     def _checks(self):
+        from . import platforms
         from .checks import run_checks
         sized(self.components, self.valve_sizes)
-        self._stems()
+        for e in self.ri["equipment"]:
+            e["_solids"] = solids(e)
+        free = self._stems()
+        spools = self._spools() if self._again else {}
+        if spools:
+            fresh = Model3D(*self._again, spools=spools).build()
+            self.__dict__ = fresh.__dict__
+            return False
+        for node, L in self.spools.items():
+            self.notes.append(f"{node}: {L:.2f} m of pipe between the nozzle and its valve, so that the valve and its operator stand "
+                              "clear of the equipment")
+        platforms.add(self, free)
         run_checks(self)
+        for e in self.ri["equipment"]:
+            del e["_solids"]
 
     def _stems(self):
-        """A valve or relief valve on a vertical pipe: its stem or outlet points to the side with the most room."""
+        """Turn the stem of every valve (or the outlet of a relief valve) to where there is room for it.
+
+        On a vertical pipe: the level direction with the most room. On a level pipe: up, and to a side only when something
+        stands above. A direction that brings the valve into equipment, or its handwheel nearer than the clearance of
+        standards.ACCESS, is never taken while another one is free. Returns the free directions of each valve.
+        """
         from .checks import seg_dist
         solid = [(c, vec(c["ep1"]), vec(c["ep2"])) for c in self.components if c.get("ep2") is not None]
         solid += [(None, p - vec([0, 0, 3]), p + vec([0, 0, 3])) for e in self.ri["equipment"]
                   if e["type"] not in ("rack", "road") for p in [vec(list(np.mean(e["footprint"], axis=0)) + [e["top_el"] - 3])]]
+        free = {}
         for v, a, b in solid[:]:
-            if v is None or v["type"] != "VALVE" or v.get("vtype") == "check" or abs(b[2] - a[2]) < 0.9 * math.dist(a, b):
+            if v is None or v["type"] != "VALVE" or v.get("vtype") == "check":
                 continue
+            upright = abs(b[2] - a[2]) >= 0.9 * math.dist(a, b)
             z = valve_size(v.get("vtype"), v["size"], S.od_m(v["size"]), v.get("vdim"), v.get("small"))
             h = v["vendor"]["match"] + v["vendor"]["H"] if v.get("vendor") else z["top"]
             m = (a + b) / 2
-            room = {}
-            for n in ((1, 0, 0), (0, 1, 0), (0, -1, 0), (-1, 0, 0)):
+            side = [0, 0, 0]
+            side[1 if abs(b[0] - a[0]) > abs(b[1] - a[1]) else 0] = 1
+            dirs = [(1, 0, 0), (0, 1, 0), (0, -1, 0), (-1, 0, 0)] if upright else \
+                [(0, 0, 1), tuple(side), tuple(-k for k in side)]
+            near = [(o, c, d) for o, c, d in solid if o is not v and seg_dist(a, b, c, d) < h + z["W"] + 1.5]
+            room, hit = {}, {}
+            for n in dirs:
                 p, q = m + vec(n) * h * 0.5, m + vec(n) * h
-                room[n] = min([seg_dist(p, q, c, d) - S.od_m(o["size"] if o else 1) / 2 for o, c, d in solid if o is not v]
-                              or [9.0])
-            best = max(room.values())
-            v["stem"] = list(next(n for n in room if room[n] > min(best, z["W"] / 2 + 0.15) - 1e-6))
+                room[n] = min([seg_dist(p, q, c, d) - S.od_m(o["size"] if o else 1) / 2 for o, c, d in near] or [9.0])
+                hit[n] = self._in_equipment(v, n)
+            need = z["W"] / 2 + S.access("wheel_clear")
+            ok = [n for n in dirs if hit[n] <= 0] or sorted(dirs, key=lambda n: hit[n])[:1]
+            free[id(v)] = [list(n) for n in ok if room[n] >= need - 1e-6]
+            if upright:
+                best = max(room[n] for n in ok)
+                v["stem"] = list(next(n for n in ok if room[n] > min(best, z["W"] / 2 + 0.15) - 1e-6))
+            elif not v.get("stem") and ok[0] != (0, 0, 1) and not v.get("vendor"):
+                v["stem"] = list(max(ok, key=lambda n: room[n]))
+        return free
+
+    def _spools(self):
+        """A valve on a nozzle that runs into the equipment whichever way its stem points: the pipe it needs under it."""
+        out = {}
+        ends = [t for leg in self.legs for t in (leg["start"], leg["end"]) if t and t.get("kind") == "nozzle" and "F" in t]
+        for v in self.components:
+            if v["type"] != "VALVE" or v.get("ep2") is None or v.get("small"):
+                continue
+            stem = v.get("stem")
+            if self._in_equipment(v, stem) <= 0.01:
+                continue
+            near = [t for t in ends if min(math.dist(v["ep1"], t["F"]), math.dist(v["ep2"], t["F"])) < 0.3]
+            if not near:
+                continue
+            t = near[0]
+            for L in np.arange(0.1, 1.51, 0.05):
+                w = {**v, "ep1": list(vec(v["ep1"]) + t["d"] * L), "ep2": list(vec(v["ep2"]) + t["d"] * L)}
+                if self._in_equipment(w, stem) <= 0:
+                    out[t["id"]] = round(float(L), 2)
+                    break
+        return out
+
+    def _in_equipment(self, v, n):
+        """How far the valve with its stem along n is inside equipment or inside the clearance of its handwheel, m."""
+        eqs = [e for e in self.ri["equipment"] if e["type"] not in ("rack", "road")]
+        d = deepest(points(v, n), eqs)[0]
+        if v.get("vendor") or v.get("actuated") or v.get("small"):
+            return max(d, 0.0)
+        return max(d, deepest(wheel_points(v, n), eqs)[0] + S.access("wheel_clear"), 0.0)
 
     # ================================================================ export helpers
     def line_tags(self):

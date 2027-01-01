@@ -227,6 +227,19 @@ the valve, can be given too. They
 are used for the 3D page, the STEP file and the checks of handwheels. Without them the heights are assumed. The face to
 face length is always that of the standard.
 
+## Platforms and spools (config `platforms`, `spools`)
+
+```yaml
+platforms: false                # no platforms; the handwheels out of reach are then findings in the report
+platforms: {normal_only: true}  # none for valves that are seldom used: locked, car-sealed, vents, drains
+spools: {"12": 0.3}             # 0.3 m of pipe between the nozzle of P&ID node 12 and its valve
+```
+
+Without `platforms` every valve worked by hand whose handwheel is above 2.0 m gets a removable platform, see
+[standards-and-rules.md](standards-and-rules.md#access-to-valves). Their parts are in `platforms` of the model JSON, in the STEP
+file as one part per platform and material, and in the take-off under the category Platform. The tool adds a spool by itself when a
+valve on a nozzle would run into the equipment.
+
 ## Your own equipment library (config `library`)
 
 Dimensions measured once, from a drawing, a catalogue or a CAD file, for every project; with `cad` also the model itself. The file grows by one entry for each

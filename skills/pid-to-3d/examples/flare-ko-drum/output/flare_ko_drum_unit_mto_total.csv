@@ -35,6 +35,13 @@ Pipe,"3/4"" STD wall, BE (ASME B36.10M)",0.1,m
 Pipe,"30"" STD wall, BE (ASME B36.10M)",18.1,m
 Pipe,"4"" STD wall, BE (ASME B36.10M)",42.6,m
 Pipe,"6"" STD wall, BE (ASME B36.10M)",5.8,m
+Platform,removable platform: anchor bolts of the posts,32,pc
+Platform,removable platform: bracing of the posts (assumed),32.5,m
+Platform,removable platform: channel frame 100 mm (assumed),9.9,m
+Platform,removable platform: fixed ladder,10.3,m
+Platform,removable platform: floor grating 30 mm,2.3,m2
+Platform,removable platform: guard rail with midrail and toe plate,6.2,m
+Platform,removable platform: posts (section assumed),31.6,m
 Reducer,"3"" x 2"" concentric, BW (ASME B16.9)",2,pc
 Reducer,"4"" x 3"" concentric, BW (ASME B16.9)",1,pc
 Reducer,"4"" x 3"" eccentric, BW (ASME B16.9)",2,pc

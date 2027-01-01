@@ -270,10 +270,19 @@ def _valve(c, dr):
         v.along([(0, 1.35), (0.3, 1.12), (1, 1.12)], t)
         hb = max(hw * 0.36, r * 1.7)
         tb = 0.006 + r * 0.16
-        v.lathe([(-r * 1.55, r * 0.8), (-r * 1.3, r * 1.25), (hb - tb, r * 1.25)])
-        v.joint(hb, r * 1.75 + 0.008, tb)
+        flat = v.L * 0.47 < r * 1.75                # large sizes: short for their bore, so a flat housing and a long bonnet joint
+        if flat:
+            s = v.L - 2 * t
+            v.box(v.at((hb - tb - r * 1.3) / 2), [s * 0.62, r * 2.5, hb - tb + r * 1.3])
+            v.box(v.at(hb - tb * 0.53), [v.L * 0.94, r * 3.3, tb * 0.94])
+            v.box(v.at(hb + tb * 0.53), [v.L * 0.94, r * 3.3, tb * 0.94])
+            v.box(v.at(hb), [v.L * 0.75, r * 2.6, tb * 0.3])
+        else:
+            v.lathe([(-r * 1.55, r * 0.8), (-r * 1.3, r * 1.25), (hb - tb, r * 1.25)])
+            v.joint(hb, r * 1.75 + 0.008, tb)
         hy = hb + (hw - hb) * 0.35
-        v.lathe([(hb + tb, r * 1.15), (hy, r * 0.5), (hy, r * 0.75), (hy + tb, r * 0.75)])
+        k = min(1.0, v.L * 0.4 / (r * 1.15))
+        v.lathe([(hb + tb, r * 1.15 * k), (hy, r * 0.5), (hy, r * 0.75), (hy + tb, r * 0.75)])
         v.yoke(hb + tb, hw - 0.03, r * 1.15, 0.004 + r * 0.14)
         v.bar(v.at(hy), v.at(top), 0.004 + r * 0.11)
         v.wheel(hw, W)

@@ -20,8 +20,8 @@ SPAN = {1: (2.1, 2.7), 2: (3.0, 4.0), 3: (3.7, 4.6), 4: (4.3, 5.2), 6: (5.2, 6.4
 
 # piping layout rules used by the checks (source in brackets)
 RULES = {
-    "handwheel_max_el": 2.0,      # m above grade/platform: higher needs chain operator or platform
-                                  #   (company piping-layout specs; Bausbacher & Hunt ch. on valves)
+    "handwheel_max_el": 2.0,      # m above grade/platform: higher needs a platform. Piping layout practice, not a
+                                  #   standard; the limits of a published guide are in ACCESS below
     "pump_suction_straight": 5,   # x D straight run before an end-suction pump (ANSI/HI 9.6.6)
     "headroom_walkway": 2.1,      # m clear over walkways and access areas (OSHA 1910 / PIP PNE00003)
     "headroom_road": 5.0,         # m clear over plant roads (layout input)
@@ -29,6 +29,49 @@ RULES = {
                                   #   (Bausbacher & Hunt, pipe rack spacing)
     "bop_min": 0.3,               # m minimum bottom of pipe above grade (sleeper / grade piping)
 }
+
+# Access to valves: value and the source it is taken from. ABS = American Bureau of Shipping, Guide for Ergonomic
+# Notations, 2021 (published free of charge; Category 1: essential valves, 2: maintenance only, 3: the rest).
+# OSHA = 29 CFR 1910 subpart D. "assumed" = a choice of this tool, not from a standard.
+ACCESS = {
+    "wheel_clear": (0.075, "ABS 4/10.3.5 iii: 75 mm all round a handwheel"),
+    "level_stem": ((1.08, 1.753), "ABS figure 30: handwheel with a level stem, Category 1 (1067 to 1753 mm)"),
+    "level_stem_2": ((0.45, 1.08), "ABS figure 30: the same, Category 2 (from 150 mm; 450 mm here so that nobody kneels: assumed)"),
+    "upright_stem": ((0.838, 1.143), "ABS figure 29: handwheel with an upright stem, Category 1"),
+    "upright_stem_2": ((0.457, 1.295), "ABS figure 29: the same, Category 2"),
+    "large_wheel": (0.6, "ABS 4/10.4.1: a wheel over 600 mm may also stand at the heights of Category 2"),
+    "reach": (0.65, "ABS table 9: reach of one arm, standing, 650 mm; for wheels up to 150 mm and for valves used seldom (assumed)"),
+    "reach_both": (0.575, "ABS table 8: reach of both arms, 575 mm; for wheels over 150 mm, which take two hands (ABS 4/10.4.1)"),
+    "headroom": (2.13, "ABS figure 2: 2130 mm"),
+    "passage": (0.71, "ABS figure 2: walkway for one person, 710 mm"),
+    "platform_width": (0.75, "ABS figure 19: work platform at least 750 mm wide"),
+    "platform_length": (0.925, "ABS figure 19: and 925 mm long"),
+    "rail": (1.07, "OSHA 1910.29(b)(1): top rail 1070 mm +/- 80 mm"),
+    "midrail": (0.535, "OSHA 1910.29(b)(2)(i): midway"),
+    "toeboard": (0.1, "OSHA 1910.29(k)(1)(ii): at least 90 mm"),
+    "rail_tube": (0.048, "ABS figure 2: 40 to 50 mm"),
+    "rail_posts": (1.8, "ABS figure 2: at most 2.4 m apart; 1.8 m assumed"),
+    "rung": (0.30, "OSHA 1910.23(b)(2): 250 to 360 mm apart"),
+    "ladder_width": (0.45, "OSHA 1910.23(b)(4): at least 410 mm between the side rails"),
+    "ladder_back": (0.20, "OSHA 1910.23(d)(2), (d)(12): rungs at least 180 mm off, step across at most 300 mm"),
+    "ladder_side": (0.38, "OSHA 1910.23(d)(13)(i): 380 mm clear on each side of the centreline"),
+    "ladder_front": (0.76, "OSHA 1910.23(d)(13)(ii): 760 mm clear on the climbing side"),
+    "ladder_top": (1.07, "OSHA 1910.23(d)(4): side rails at least 1070 mm above the floor"),
+    "ladder_flare": (0.65, "OSHA 1910.23(d)(5): 610 to 760 mm between the side rails above the floor, no rungs there"),
+    "gate": (0, "OSHA 1910.29(b)(13)(i): self-closing gate with top rail and midrail at the ladder"),
+    "ladder_fall_arrest": (7.3, "OSHA 1910.28(b)(9): fall arrest or ladder safety system above 7.3 m"),
+    "ladder_landing": (6.0, "ABS 4/3.5: intermediate platform when a ladder is over 6 m"),
+    "load": (2.0, "ABS 4/6.2.2: 2.0 kN/m2 on the floor and 1.5 kN on a spot, for the structural engineer"),
+    "gap": (0.05, "assumed: floor to equipment and pipes"),
+    "floor_depth": (0.13, "assumed: 30 mm grating on a 100 mm channel frame"),
+    "post_span": (2.5, "assumed: distance of the platform posts"),
+    "overhang": (0.8, "assumed: floor beyond the last post"),
+}
+
+
+def access(key):
+    return ACCESS[key][0]
+
 
 CLASS_LETTER = {"A": 150, "B": 300, "C": 600, "D": 900, "E": 1500, "F": 2500}
 INSULATION = {"H": 50, "PT": 25, "E": 40, "C": 40, "S": 50, "UG": 0}   # mm, by insulation code

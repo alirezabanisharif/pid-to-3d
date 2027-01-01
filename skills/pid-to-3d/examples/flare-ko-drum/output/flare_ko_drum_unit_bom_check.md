@@ -54,4 +54,4 @@ All items add up.
 | Valve | 4" | 2 | 2 | pc | ok |
 | Valve | 6" | 1 | 1 | pc | ok |
 
-The steel of the support posts is only in the take-off.
+The steel of the support posts and of the platforms is only in the take-off.

@@ -1,6 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.12.0 - 2027-01-01
+
+* **Fixed: a valve could stand in the vessel it is bolted to.** The handwheel of the 26" valve in the flare example went into its
+  drum. The clash check skipped the equipment of the line itself and looked at centrelines only. Now the drawn body of every
+  part, with stem and handwheel, is checked against every piece of equipment.
+* Stems turn to where the valve and the hand have room; a valve that fits in no direction gets a spool under it.
+* **Removable platforms** for handwheels out of reach: bolted grating, guard rails, toe plates, ladder and gate, one for
+  several valves where their stems can be turned to it. In the page (button Platforms), the STEP file, the take-off and the
+  report. Values from OSHA 29 CFR 1910 subpart D and the ABS Guide for Ergonomic Notations, each with its source; assumptions
+  are marked. Switch: `platforms: false`.
+* Fixed: a line could be routed through its own vertical vessel.
+* Large gate valves have a flat housing; the round one was too big between the flanges.
 
 * Installs straight from this repository, in Claude, Claude Code or with pip; see the README.
 * Fixed: the plugin installed from the marketplace but did not load (conflicting component lists in its two manifests).

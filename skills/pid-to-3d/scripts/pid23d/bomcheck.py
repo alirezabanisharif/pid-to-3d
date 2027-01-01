@@ -30,6 +30,8 @@ def compare(bom, mto):
             n[k, z[0] if z and k != "Support" else ""][0] += float(r["qty"])
     with open(mto, newline="") as f:
         for r in csv.DictReader(f):
+            if r["category"] == "Platform":
+                continue                        # steel for access: not on an isometric
             k = kind(r["category"] + " " + r["description"]) if r["category"] != "Pipe" else "Pipe"
             if k == "Support" and r["unit"] == "m":
                 continue                        # steel of the posts: not on an isometric
@@ -52,4 +54,4 @@ def write(path, rows, bad):
                 "| Item | Size | Sum of the isometrics | Take-off | Unit | |\n|---|---|---|---|---|---|\n")
         for r in rows:
             f.write(f"| {r[0]} | {r[1]} | {r[2]:g} | {r[3]:g} | {r[4]} | {'DIFFERENT' if r in bad else 'ok'} |\n")
-        f.write("\nThe steel of the support posts is only in the take-off.\n")
+        f.write("\nThe steel of the support posts and of the platforms is only in the take-off.\n")

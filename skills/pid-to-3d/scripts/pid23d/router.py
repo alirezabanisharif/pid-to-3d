@@ -58,6 +58,7 @@ class Router:
         self.soft = np.full(shape, -1, np.int16)
         self.lane = np.zeros(shape, np.int8)
         self.pipe = np.full(shape, -1, np.int16)
+        self.body = np.zeros(shape, bool)           # inside a vessel: closed to its own lines too
         self.eq_index = {e["tag"]: k for k, e in enumerate(eqs)}
         self.racks = [e for e in eqs if e["type"] == "rack"]
         self._build()
@@ -128,6 +129,16 @@ class Router:
                     sl = self._box(px0, py0, px1, py1, 0, PULL_HEIGHT)
                     self.soft[sl] = np.where(self.solid[sl], self.soft[sl], k)
 
+        from .envelope import LYING, VERTICAL, depth, solids
+        for e in self.ri["equipment"]:
+            if e["type"] not in LYING + VERTICAL:
+                continue
+            x0, y0, x1, y1 = self.bbox(e["footprint"])
+            sl = self._box(x0 - 0.1, y0 - 0.1, x1 + 0.1, y1 + 0.1, e.get("base_el", 0.0) - 0.1, e["top_el"] + 0.1)
+            P = np.stack(np.meshgrid(self.xs[sl[0]], self.ys[sl[1]], self.zs[sl[2]], indexing="ij"), axis=-1)
+            for s in solids(e):
+                if P.size:
+                    self.body[sl] |= depth(P.reshape(-1, 3), s).reshape(P.shape[:3]) > -0.06
         from .structure import steel
         for _, lo, hi in steel(self.ri):
             sl = self._box(lo[0] - 0.2, lo[1] - 0.2, hi[0] + 0.2, hi[1] + 0.2, max(0.0, lo[2] - 0.2), hi[2] + 0.2)
@@ -168,7 +179,7 @@ class Router:
                 return False
         if not self.solid[i, j, k]:
             return True
-        if self.owner[i, j, k] in owners:
+        if self.owner[i, j, k] in owners and not self.body[i, j, k]:
             return bool(near_pts) and min(_man(self.xyz(n), p) for p in near_pts) <= 3.0
         return False
 

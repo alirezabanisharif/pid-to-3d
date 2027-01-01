@@ -52,7 +52,7 @@ Needs Python 3.10+, numpy, PyYAML (only for a YAML config).
    * clash / no route: move a tie-in, a nozzle orientation or an item in the layout;
    * swing check in downward flow: tell the user (P&ID change or valve type);
    * relief line pocket: move the KO drum inlet / tie-in so the line falls to the drum.
-   Explain each WARN that stays (valve above 2.0 m: platform or chain operator; rack span: an
+   Explain each WARN that stays (valve above 2.0 m where no platform fits: extension stem or chain operator; rack span: an
    intermediate support). Look at the 3D page (render or open it) before delivering.
 4. Deliver:
    * `<name>_3d.step`: STEP AP214 solid model (exact cylinders, cones, tori; one coloured part
@@ -60,7 +60,7 @@ Needs Python 3.10+, numpy, PyYAML (only for a YAML config).
      checks it (watertight solids, geometry on surfaces) and prints "valid";
    * `<name>_3d_piping.html`: interactive 3D (publish as an artifact page if the session can;
      it loads three.js from cdn.jsdelivr.net): lines coloured by service, drilled and bolted flanges, a
-     body and operator per valve type, a button for the insulation, the valves listed by type, strainers, olets, supports; click for data; isolate a line; measure;
+     body and operator per valve type, a button for the insulation, one that takes the removable platforms away, the valves listed by type, strainers, olets, supports; click for data; isolate a line; measure;
    * `<name>_pcf/*.pcf`: one ISOGEN PCF per line (mm, plant coordinates) for isometric software;
    * `<name>_mto.csv` (per line) and `<name>_mto_total.csv`;
    * `<name>_3d_check.md`: findings with their rule, passed checks, line list, MTO;

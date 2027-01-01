@@ -1,6 +1,6 @@
 {
   "name": "pid-to-3d",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "3D piping model from the detailed P&ID and the plot plan: every line routed with its valves, fittings and instruments in P&ID order at ASME dimensions, piping layout checks, one PCF per line for isometrics, MTO and an interactive 3D view.",
   "author": {
     "name": "Alireza Banisharif",

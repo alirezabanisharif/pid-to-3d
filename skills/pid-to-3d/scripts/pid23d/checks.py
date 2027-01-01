@@ -4,6 +4,7 @@ import math
 import numpy as np
 
 from . import standards as S
+from .envelope import deepest, operator, points, wheel_points
 from .router import NEAR, Router, round_footprint
 from .shapes import stem_axis, valve_size
 
@@ -58,21 +59,23 @@ def run_checks(m):
             a, b = _v(c["ep1"]), _v(c["ep2"])
             mid = (a + b) / 2
             u = (b - a) / max(np.linalg.norm(b - a), 1e-9)
-            stem_h = valve_size(c.get("vtype"), c["size"], S.od_m(c["size"]), c.get("vdim"))["wheel"]
-            if c.get("actuated") or c.get("vtype") == "check":
-                if c.get("vtype") != "check":
-                    continue
-            locked = (c.get("pos") or "") in ("LO", "LC", "CSO", "CSC") or c.get("role") in ("vent", "drain")
-            hw_el = mid[2] + (stem_h if abs(u[2]) < 0.5 else 0.0)
+            if c.get("actuated") and c.get("vtype") != "check":
+                continue
+            hw_el = operator(c)[0][2] if c.get("vtype") != "check" else mid[2]
             c["handwheel_el"] = round(float(hw_el), 2)
             if hw_el > R["handwheel_max_el"] + 1e-6 and c.get("vtype") != "check":
-                lvl = "INFO" if locked else "WARN"
-                why = (" (locked / car-sealed or vent / drain: not operated in normal running, "
-                       "platform or portable access acceptable)") if locked else ""
-                iss.add(lvl, c["tag"], f'{c.get("vtype")} valve {c["size"]:g}" handwheel at EL '
-                        f'{hw_el:.1f} m, above {R["handwheel_max_el"]:.1f} m: chain operator, '
-                        f"extension or platform needed{why}",
-                        "piping layout spec: operating valves reachable from grade/platform")
+                seldom = (c.get("pos") or "") in ("LO", "LC", "CSO", "CSC") or c.get("role") in ("vent", "drain")
+                what = f'{c.get("vtype")} valve {c["size"]:g}" handwheel at EL {hw_el:.1f} m'
+                if c.get("platform"):
+                    m.notes.append(f'{c["tag"]}: {what} is worked from the removable platform {c["platform"]}, '
+                                   f'{c["above_floor"]:.2f} m above its floor - ok')
+                else:
+                    why = (" (locked / car-sealed or vent / drain: not operated in normal running, "
+                           "platform or portable access acceptable)") if seldom else ""
+                    no = "no room was found for one" if "platform" in c else "platforms are switched off"
+                    iss.add("INFO" if seldom else "WARN", c["tag"], f'{what}, above {R["handwheel_max_el"]:.1f} m: '
+                            f"platform, extension stem or chain operator needed, {no}{why}",
+                            "ABS Ergonomic Notations figures 29, 30; piping layout practice")
             if c.get("vtype") == "check" and abs(u[2]) > 0.5:
                 # the component runs in the walking direction; with_flow says whether the
                 # P&ID flow goes the same way
@@ -161,16 +164,37 @@ def run_checks(m):
             iss.add("ERROR", v.get("item_tag") or v["tag"], f"the actuator (top at EL {top[2]:.2f}) runs into {o}", "clash")
     # ---------------------------------------------------------------- room for the handwheels
     for v in comps:
-        if v["type"] != "VALVE" or v.get("small") or v.get("actuated") or v.get("vtype") not in ("gate", "globe"):
+        if v["type"] != "VALVE" or v.get("small") or v.get("actuated") or v.get("vendor") \
+                or v.get("vtype") not in ("gate", "globe", "ball", "butterfly", "plug"):
             continue
-        a, b = _v(v["ep1"]), _v(v["ep2"])
-        n = _v(v.get("stem") or stem_axis(list((b - a) / np.linalg.norm(b - a))))
-        z = valve_size(v["vtype"], v["size"], S.od_m(v["size"]), v.get("vdim"))
-        top = (a + b) / 2 + n * z["wheel"]
-        for o in sorted({c["tag"] or "pipe" for c in pipes if c is not v and seg_dist(
-                top, top + n * 0.01, _v(c["ep1"]), _v(c["ep2"])) < z["W"] / 2 + _radius(c)}):
-            iss.add("WARN", v.get("item_tag") or v["tag"], f"the handwheel (diameter {z['W'] * 1000:.0f} mm, "
-                    f"{z['wheel']:.2f} m from the centreline) touches {o}: turn the stem or move the valve", "clash")
+        w, n, W, mid = operator(v)
+        rim = wheel_points(v)
+        near = {}
+        for c in pipes:
+            if c is v or c["tag"] == v["tag"] and _connected(c, v):
+                continue
+            d = min(seg_dist(p, p, _v(c["ep1"]), _v(c["ep2"])) for p in rim) - _radius(c) \
+                if seg_dist(w, w, _v(c["ep1"]), _v(c["ep2"])) < W / 2 + _radius(c) + 0.1 else 9
+            if d < S.access("wheel_clear") - 0.005:
+                near[c["tag"] or "pipe"] = min(d, near.get(c["tag"] or "pipe", 9))
+        for o, d in sorted(near.items()):
+            iss.add("WARN" if d <= 0.02 else "INFO", v.get("item_tag") or v["tag"], f"the handwheel (diameter {W * 1000:.0f} mm, "
+                    f"{math.dist(w, mid):.2f} m from the centreline) " + (f"touches {o}" if d <= 0 else f"is {d * 1000:.0f} mm "
+                    f"from {o}, 75 mm needed for the hand") + ": turn the stem or move the valve",
+                    "ABS Ergonomic Notations 4/10.3.5")
+    # ---------------------------------------------------------------- what is drawn against every piece of equipment
+    eqs = [e for e in m.ri["equipment"] if e["type"] not in ("rack", "road")]
+    for c in comps:
+        d, tag = deepest(points(c), eqs)
+        name = f'{c.get("vtype") or ""} {c["type"].lower()} {c["size"]:g}"'.strip()
+        if d > 0.01:
+            iss.add("ERROR", c.get("item_tag") or c["tag"], f"the {name} stands {d * 1000:.0f} mm inside {tag} at "
+                    f"{_at(c)}", "clash, drawn bodies")
+        elif c["type"] == "VALVE" and not (c.get("small") or c.get("actuated") or c.get("vendor") or c.get("vtype") == "check"):
+            d, tag = deepest(wheel_points(c), eqs)
+            if d > -S.access("wheel_clear") + 0.002:
+                iss.add("WARN", c.get("item_tag") or c["tag"], f"the handwheel of the {name} is {-d * 1000:.0f} mm from {tag} at "
+                        f"{_at(c)}, 75 mm needed for the hand", "ABS Ergonomic Notations 4/10.3.5")
     # ---------------------------------------------------------------- equipment clearance
     for c in pipes:
         a, b = _v(c["ep1"]), _v(c["ep2"])
@@ -289,6 +313,11 @@ def run_checks(m):
             else:
                 m.notes.append(f"{tag}: falls continuously towards the drum (no pockets, "
                                "API 521) - ok; slope the rack run 1:500 towards the drum")
+
+
+def _at(c):
+    p = (_v(c["ep1"]) + _v(c["ep2"])) / 2
+    return f"E {p[0]:.1f} N {p[1]:.1f} EL {p[2]:.1f}"
 
 
 def _connected(a, b, tol=0.02):

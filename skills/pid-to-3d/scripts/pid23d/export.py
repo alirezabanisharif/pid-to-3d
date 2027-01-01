@@ -6,6 +6,7 @@ import math
 import os
 from collections import OrderedDict, defaultdict
 
+from . import platforms
 from . import standards as S
 from .internals import illustrate, illustrate_column, illustrate_pump, plain_pump
 from .shapes import joints
@@ -15,7 +16,8 @@ SKEY = {"PIPE": None, "ELBOW": "ELBW", "TEE": "TEBW", "OLET": "WOBW", "FLANGE": 
         "FLANGE-BLIND": "FBBL"}
 
 
-SPINDLE = {(1, 0, 0): "EAST", (-1, 0, 0): "WEST", (0, 1, 0): "NORTH", (0, -1, 0): "SOUTH"}
+SPINDLE = {(1, 0, 0): "EAST", (-1, 0, 0): "WEST", (0, 1, 0): "NORTH", (0, -1, 0): "SOUTH",
+           (0, 0, 1): "UP", (0, 0, -1): "DOWN"}
 MISC_NAME = {"fe": "FLOW ELEMENT", "flowelement": "FLOW ELEMENT", "ro": "RESTRICTION ORIFICE",
              "blind": "SPECTACLE BLIND", "specbreak": "SPEC BREAK", "spec": "SPEC BREAK",
              "trap": "STEAM TRAP", "steamtrap": "STEAM TRAP", "psv": "RELIEF VALVE"}
@@ -223,6 +225,9 @@ def mto(m):
         for (cat, desc, s), (q, u) in agg.items():
             rows.append({"line": tag, "class": cls, "category": cat, "description": desc,
                          "size_in": s, "qty": round(q, 2) if u == "m" else int(round(q)), "unit": u})
+    for mark, desc, q, u in platforms.rows(getattr(m, "platforms", [])):
+        rows.append({"line": mark, "class": "", "category": "Platform", "description": desc, "size_in": "",
+                     "qty": q if u != "pc" else int(round(q)), "unit": u})
     return rows
 
 
@@ -244,7 +249,7 @@ def write_mto(m, outdir, name):
         w = csv.writer(f)
         w.writerow(["category", "description", "qty", "unit"])
         for (c, d, u), q in sorted(tot.items(), key=lambda kv: (kv[0][0], kv[0][1])):
-            w.writerow([c, d, round(q, 1) if u == "m" else int(q), u])
+            w.writerow([c, d, round(q, 1) if u != "pc" and u != "set" else int(q), u])
     return fn, fn2, rows, tot
 
 
@@ -282,6 +287,7 @@ def write_report(m, outdir, name, mto_tot):
         L.append("| - | - | none | - |")
     L += ["", "## Checks passed and notes", ""]
     L += [f"- {n}" for n in m.notes] or ["- none"]
+    L += _platforms(m)
     L += ["", "## Lines", "", "| Line | Size | Class | Pipe (m) | Elbows | Valves | Equipment ends |",
           "|---|---|---|---|---|---|---|"]
     for r in line_table(m):
@@ -289,7 +295,7 @@ def write_report(m, outdir, name, mto_tot):
                  f"{r['valves']} | {', '.join(r['ends'])} |")
     L += ["", "## Material take-off (total)", "", "| Category | Description | Qty | Unit |", "|---|---|---|---|"]
     for (c, d, u), q in sorted(mto_tot.items(), key=lambda kv: (kv[0][0], kv[0][1])):
-        L.append(f"| {c} | {d} | {q:.1f} | {u} |" if u == "m" else f"| {c} | {d} | {int(q)} | {u} |")
+        L.append(f"| {c} | {d} | {q:.1f} | {u} |" if u in ("m", "m2") else f"| {c} | {d} | {int(q)} | {u} |")
     L += ["", "## Basis", "",
           "- Line topology, branches and every inline item in flow order: the P&ID model.",
           "- Equipment, nozzles, rack and roads: the layout (`*_routing_input.json`).",
@@ -299,7 +305,7 @@ def write_report(m, outdir, name, mto_tot):
           "- " + _class_basis(m),
           "- Insulation thickness from the insulation code (H 50 mm, PT 25 mm, E 40 mm) - replace with the "
           "project piping class and insulation schedule.",
-          "- Rules: operating valves within 2.0 m of grade/platform; 5 D straight before end-suction pumps "
+          "- Rules: operating valves within 2.0 m of grade or with a platform (ABS Ergonomic Notations 2021, OSHA 1910 subpart D); 5 D straight before end-suction pumps "
           "(ANSI/HI 9.6.6); swing checks not in downward flow; 25 mm clear between lines incl. flanges and "
           "insulation; relief lines free-draining (API 521); support spans ASME B31.1 Table 121.5; "
           "5 m headroom over roads.",
@@ -310,6 +316,46 @@ def write_report(m, outdir, name, mto_tot):
     with open(fn, "w") as f:
         f.write("\n".join(L) + "\n")
     return fn
+
+
+def _platforms(m):
+    """Report section on the access to the valves above the reach from grade."""
+    ps = getattr(m, "platforms", [])
+    if not ps:
+        return []
+    A = S.access
+    L = ["", "## Removable platforms", "",
+         "Every handwheel above the reach from grade gets a platform. All its joints are bolted and nothing is welded to the "
+         "equipment or the pipes, so it can be taken away for maintenance. Switch: `platforms: false` in the config.", "",
+         "| Platform | Floor | Size | Stands on | Valve | Handwheel above the floor | Reach |", "|---|---|---|---|---|---|---|"]
+    for p in ps:
+        for k, v in enumerate(p["valves"]):
+            head = f"| {p['mark']} | EL {p['floor_el']:.2f} | {p['size'][0]:.2f} x {p['size'][1]:.2f} m | {p['on']} " if not k else "| | | | "
+            L.append(head + f"| {v['item'] or v['line']} {v['type']} {S.size_text(v['size'], '')} | {v['above_floor']:.2f} m | "
+                     f"{v['reach']:.2f} m |")
+    L.append("")
+    for p in ps:
+        if p["open_edge"] > 0.1:
+            L.append(f"- {p['mark']}: {p['open_edge']:.1f} m of its edge has no top rail because the handwheel, a pipe or the equipment "
+                     "stands there: close what is left of the opening on site (chain or removable bar).")
+        if p["posts"] == "posts" and p["floor_el"] > 5:
+            L.append(f"- {p['mark']}: {p['floor_el']:.1f} m high on a small base: tie its posts to a structure or foundation beside it, "
+                     "the structural engineer decides.")
+        if p["floor_el"] > A("ladder_fall_arrest"):
+            L.append(f"- {p['mark']}: the ladder is over {A('ladder_fall_arrest')} m: fall arrest or a ladder safety system is needed "
+                     "(OSHA 1910.28(b)(9)).")
+        if p["floor_el"] > A("ladder_landing"):
+            L.append(f"- {p['mark']}: the ladder is over {A('ladder_landing'):g} m: add an intermediate landing (ABS 4/3.5), not drawn.")
+    used = ("level_stem", "level_stem_2", "upright_stem", "upright_stem_2", "large_wheel", "wheel_clear", "reach", "reach_both", "headroom",
+            "passage", "platform_width", "platform_length", "rail", "midrail", "toeboard", "rail_posts", "rung", "ladder_width",
+            "ladder_back", "ladder_side", "ladder_front", "ladder_top", "ladder_flare", "gate", "load", "gap", "floor_depth", "post_span", "overhang")
+    L += ["- Steel sections and posts are assumed; a structural engineer designs them and the anchors.", "",
+          "| Rule | Value (m; load in kN/m2) | Source |", "|---|---|---|"]
+    for k in used:
+        v, src = S.ACCESS[k]
+        v = " to ".join(f"{x:g}" for x in v) if isinstance(v, tuple) else f"{v:g}" if v else "-"
+        L.append(f"| {k.replace('_', ' ')} | {v} | {src} |")
+    return L
 
 
 def _class_basis(m):
@@ -365,6 +411,7 @@ def model_json(m):
         comps.append(d)
     return {"project": m.ri.get("project", {}), "plot": m.ri["plot"], "equipment": eqs,
             "nozzles": m.ri["nozzles"], "bodies": m.ri.get("bodies", {}), "components": comps, "supports": getattr(m, "supports", []),
+            "platforms": [{k: v for k, v in p.items() if k != "solid"} for p in getattr(m, "platforms", [])],
             "issues": m.issues, "notes": m.notes,
             "lines": [{"tag": r["tag"], "size": r["size"], "class": r["class"],
                        "pipe_m": round(r["pipe_m"], 1), "elbows": r["elbows"], "valves": r["valves"]}

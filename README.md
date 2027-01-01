@@ -46,8 +46,25 @@ pipe route between them, places every part at its standard length, and checks th
 
 ![Flare KO drum unit: 3D piping from the detailed P&ID](docs/3d-overview.png)
 
-*A flare knock-out drum with two flare pumps: 11 lines, 164 components, 0 errors in the check report. The 26" and
+*A flare knock-out drum with two flare pumps: 11 lines, 164 components, 0 errors in the check report, and two removable platforms. The 26" and
 30" flare lines fall continuously to the drum (no pockets) and the long lines run on the pipe rack.*
+
+### Valves within reach
+
+![A removable platform at the end of the drum: one floor serves the 26" valve on top and the 2" steam valve](docs/3d-platform.png)
+
+*A handwheel above 2.0 m gets a platform with guard rails, toe plates, a ladder and a self-closing gate. The tool turns the
+stems so that one platform serves as many valves as possible: here the 26" gate valve on top of the drum and the 2" steam valve
+beside it. No handwheel or valve body may enter a vessel, its own one included.*
+
+![The same view without the platform](docs/3d-platform-removed.png)
+
+*The platform is removable: every joint is bolted, and nothing is welded to the vessel or the pipes. Here it is taken away with
+the button **Platforms**. It is in the STEP file and in the material take-off too; `platforms: false` leaves it out.*
+
+Heights, reach, rails and ladders follow OSHA 29 CFR 1910 subpart D and the ABS Guide for Ergonomic Notations. Each value is
+listed with its source, and our own assumptions are marked, in
+[standards-and-rules.md](skills/pid-to-3d/references/standards-and-rules.md#access-to-valves).
 
 ### Pump piping
 
@@ -124,6 +141,7 @@ One HTML file that opens in a browser.
 | see one line alone | pick it in the list at the side |
 | look from a fixed side | **Iso**, **Plan**, **North**, **South**, **East**, **West** |
 | show the equipment solid, see-through or not at all | **Equipment** |
+| take the removable platforms away | **Platforms** |
 | see the insulation thickness | **Insulation** |
 | look inside exchangers, columns and pumps | **X-ray**: see-through, then cutaway; **Show alone** in the side panel leaves one on the screen |
 | get a distance | **Measure**, then click two points |
@@ -142,7 +160,8 @@ One HTML file that opens in a browser.
   drains down and instruments up, long lines on the pipe rack, battery limits at the rack ends,
   underground drains below grade.
 * **Checks** (each finding names its rule): clashes between lines (25 mm clear incl. flanges
-  and insulation) and with equipment, valve handwheels above 2.0 m, 5 D straight before pump
+  and insulation) and with equipment, every valve body and handwheel against every vessel (the one it is bolted to as well), 75 mm free round
+  handwheels, handwheels above 2.0 m without a platform, 5 D straight before pump
   suctions (ANSI/HI 9.6.6), swing checks in downward flow, relief lines with pockets (API 521),
   headroom over roads, support spans on the rack (ASME B31.1 Table 121.5), overlapping elbows.
 * **STEP file** (AP214): exact solids (cylinders, cones, tori) for every pipe, elbow, flange,
@@ -152,7 +171,7 @@ One HTML file that opens in a browser.
 * **Real parts** in both: flanges with their holes, stud bolts and nuts, and a body and operator for every type of valve.
 * **Outputs**: interactive 3D page (click any item for its data, isolate a line, measure),
   one ISOGEN PCF per line, MTO per line and in total (pipe, fittings, flanges, gaskets, bolting,
-  valves, olets, supports), check report, model JSON.
+  valves, olets, supports, platforms), check report, model JSON.
 
 ## Install
 
