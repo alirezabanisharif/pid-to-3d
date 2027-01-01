@@ -1,0 +1,14 @@
+{
+  "name": "pid-to-3d",
+  "version": "0.11.0",
+  "description": "3D piping model from the detailed P&ID and the plot plan: every line routed with its valves, fittings and instruments in P&ID order at ASME dimensions, piping layout checks, one PCF per line for isometrics, MTO and an interactive 3D view.",
+  "author": {
+    "name": "Alireza Banisharif",
+    "url": "https://github.com/alirezabanisharif"
+  },
+  "homepage": "https://github.com/alirezabanisharif/pid-to-3d",
+  "repository": "https://github.com/alirezabanisharif/pid-to-3d",
+  "license": "MIT",
+  "keywords": ["3d-piping", "pipe-routing", "pcf", "isometric", "mto", "plant-design", "process-engineering", "p&id"],
+  "skills": "./skills/"
+}

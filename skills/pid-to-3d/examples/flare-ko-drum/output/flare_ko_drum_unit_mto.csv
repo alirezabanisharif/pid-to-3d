@@ -1,0 +1,121 @@
+line,class,category,description,size_in,qty,unit
+"30""-FLG-00916-A12NR-PT",A12NR,Pipe,"30"" STD wall, BE (ASME B36.10M)",30.0,18.09,m
+"30""-FLG-00916-A12NR-PT",A12NR,Elbow,"30"" 90 deg LR, BW (ASME B16.9)",30.0,2,pc
+"30""-FLG-00916-A12NR-PT",A12NR,Olet,"30"" x 3/4"" weldolet (MSS SP-97)",30.0,1,pc
+"30""-FLG-00916-A12NR-PT",A12NR,Flange,"30"" WN RF Class 150 (ASME B16.5)",30.0,1,pc
+"30""-FLG-00916-A12NR-PT",A12NR,Gasket,"30"" spiral wound, Class 150 (ASME B16.20)",30.0,1,pc
+"30""-FLG-00916-A12NR-PT",A12NR,Bolting,"30"" Class 150: 28 stud bolts 1 1/4"" x 230 mm with 2 nuts each (set)",30.0,1,set
+"30""-FLG-00916-A12NR-PT",A12NR,Support,pipe support (T-post / steel),30.0,1,pc
+"30""-FLG-00916-A12NR-PT",A12NR,Support,"post of the supports, grade to underside of pipe",,7.62,m
+"30""-FLG-00916-A12NR-PT",A12NR,Support,rack beam (shoe),30.0,1,pc
+"26""-FLG-00907-A12NR-PT",A12NR,Pipe,"26"" STD wall, BE (ASME B36.10M)",26.0,17.46,m
+"26""-FLG-00907-A12NR-PT",A12NR,Elbow,"26"" 90 deg LR, BW (ASME B16.9)",26.0,2,pc
+"26""-FLG-00907-A12NR-PT",A12NR,Gasket,"26"" spiral wound, Class 150 (ASME B16.20)",26.0,2,pc
+"26""-FLG-00907-A12NR-PT",A12NR,Bolting,"26"" Class 150: 24 stud bolts 1 1/4"" x 215 mm with 2 nuts each (set)",26.0,2,set
+"26""-FLG-00907-A12NR-PT",A12NR,Valve,"26"" gate valve, flanged RF Class 150, F-F 559 mm (ASME B16.10)",26.0,1,pc
+"26""-FLG-00907-A12NR-PT",A12NR,Flange,"26"" WN RF Class 150 (ASME B16.5)",26.0,1,pc
+"26""-FLG-00907-A12NR-PT",A12NR,Support,rack beam (shoe),26.0,1,pc
+"26""-FLG-00907-A12NR-PT",A12NR,Support,pipe support (T-post / steel),26.0,1,pc
+"26""-FLG-00907-A12NR-PT",A12NR,Support,"post of the supports, grade to underside of pipe",,7.67,m
+"6""-FLL-00911-A12NR-E",A12NR,Gasket,"6"" spiral wound, Class 150 (ASME B16.20)",6.0,2,pc
+"6""-FLL-00911-A12NR-E",A12NR,Bolting,"6"" Class 150: 8 stud bolts 3/4"" x 100 mm with 2 nuts each (set)",6.0,2,set
+"6""-FLL-00911-A12NR-E",A12NR,Valve,"6"" ball valve actuated (on-off) SDV-0110, flanged RF Class 150, F-F 394 mm (ASME B16.10)",6.0,1,pc
+"6""-FLL-00911-A12NR-E",A12NR,Flange,"6"" WN RF Class 150 (ASME B16.5)",6.0,1,pc
+"6""-FLL-00911-A12NR-E",A12NR,Pipe,"6"" STD wall, BE (ASME B36.10M)",6.0,5.75,m
+"6""-FLL-00911-A12NR-E",A12NR,Elbow,"6"" 90 deg LR, BW (ASME B16.9)",6.0,3,pc
+"6""-FLL-00911-A12NR-E",A12NR,Tee,"6"" x 4"" reducing tee, BW (ASME B16.9)",6.0,1,pc
+"6""-FLL-00911-A12NR-E",A12NR,Reducer,"6"" x 4"" concentric, BW (ASME B16.9)",6.0,1,pc
+"6""-FLL-00911-A12NR-E",A12NR,Support,grade support,6.0,3,pc
+"6""-FLL-00911-A12NR-E",A12NR,Support,"post of the supports, grade to underside of pipe",,1.11,m
+"4""-FLL-00914-A12NR-E",A12NR,Pipe,"4"" STD wall, BE (ASME B36.10M)",4.0,0.88,m
+"4""-FLL-00914-A12NR-E",A12NR,Valve,"4"" gate valve, flanged RF Class 150, F-F 229 mm (ASME B16.10)",4.0,1,pc
+"4""-FLL-00914-A12NR-E",A12NR,Gasket,"4"" spiral wound, Class 150 (ASME B16.20)",4.0,3,pc
+"4""-FLL-00914-A12NR-E",A12NR,Bolting,"4"" Class 150: 8 stud bolts 5/8"" x 90 mm with 2 nuts each (set)",4.0,3,set
+"4""-FLL-00914-A12NR-E",A12NR,Flange,"4"" WN RF Class 150 (ASME B16.5)",4.0,2,pc
+"4""-FLL-00914-A12NR-E",A12NR,Strainer,"4"" temporary cone strainer in spool STR-0007B",4.0,1,pc
+"4""-FLL-00914-A12NR-E",A12NR,Reducer,"4"" x 3"" eccentric, BW (ASME B16.9)",4.0,1,pc
+"4""-FLL-00914-A12NR-E",A12NR,Pipe,"3"" STD wall, BE (ASME B36.10M)",3.0,0.21,m
+"4""-FLL-00914-A12NR-E",A12NR,Olet,"3"" x 3/4"" weldolet (MSS SP-97)",3.0,1,pc
+"4""-FLL-00914-A12NR-E",A12NR,Flange,"3"" WN RF Class 150 (ASME B16.5)",3.0,1,pc
+"4""-FLL-00914-A12NR-E",A12NR,Gasket,"3"" spiral wound, Class 150 (ASME B16.20)",3.0,1,pc
+"4""-FLL-00914-A12NR-E",A12NR,Bolting,"3"" Class 150: 4 stud bolts 5/8"" x 90 mm with 2 nuts each (set)",3.0,1,set
+"4""-FLL-00914-A12NR-E",A12NR,Support,grade support,4.0,1,pc
+"4""-FLL-00914-A12NR-E",A12NR,Support,"post of the supports, grade to underside of pipe",,0.39,m
+"4""-FLL-00912-A12NR-E",A12NR,Gasket,"3"" spiral wound, Class 150 (ASME B16.20)",3.0,1,pc
+"4""-FLL-00912-A12NR-E",A12NR,Bolting,"3"" Class 150: 4 stud bolts 5/8"" x 90 mm with 2 nuts each (set)",3.0,1,set
+"4""-FLL-00912-A12NR-E",A12NR,Flange,"3"" WN RF Class 150 (ASME B16.5)",3.0,1,pc
+"4""-FLL-00912-A12NR-E",A12NR,Pipe,"3"" STD wall, BE (ASME B36.10M)",3.0,0.21,m
+"4""-FLL-00912-A12NR-E",A12NR,Olet,"3"" x 3/4"" weldolet (MSS SP-97)",3.0,1,pc
+"4""-FLL-00912-A12NR-E",A12NR,Reducer,"4"" x 3"" eccentric, BW (ASME B16.9)",4.0,1,pc
+"4""-FLL-00912-A12NR-E",A12NR,Flange,"4"" WN RF Class 150 (ASME B16.5)",4.0,2,pc
+"4""-FLL-00912-A12NR-E",A12NR,Gasket,"4"" spiral wound, Class 150 (ASME B16.20)",4.0,3,pc
+"4""-FLL-00912-A12NR-E",A12NR,Bolting,"4"" Class 150: 8 stud bolts 5/8"" x 90 mm with 2 nuts each (set)",4.0,3,set
+"4""-FLL-00912-A12NR-E",A12NR,Strainer,"4"" temporary cone strainer in spool STR-0007A",4.0,1,pc
+"4""-FLL-00912-A12NR-E",A12NR,Valve,"4"" gate valve, flanged RF Class 150, F-F 229 mm (ASME B16.10)",4.0,1,pc
+"4""-FLL-00912-A12NR-E",A12NR,Pipe,"4"" STD wall, BE (ASME B36.10M)",4.0,4.73,m
+"4""-FLL-00912-A12NR-E",A12NR,Elbow,"4"" 90 deg LR, BW (ASME B16.9)",4.0,1,pc
+"4""-FLL-00912-A12NR-E",A12NR,Support,grade support,4.0,2,pc
+"4""-FLL-00912-A12NR-E",A12NR,Support,"post of the supports, grade to underside of pipe",,0.78,m
+"4""-FLL-00917-A12NR-E",A12NR,Pipe,"4"" STD wall, BE (ASME B36.10M)",4.0,36.98,m
+"4""-FLL-00917-A12NR-E",A12NR,Elbow,"4"" 90 deg LR, BW (ASME B16.9)",4.0,3,pc
+"4""-FLL-00917-A12NR-E",A12NR,Tee,"4"" x 3"" reducing tee, BW (ASME B16.9)",4.0,1,pc
+"4""-FLL-00917-A12NR-E",A12NR,Reducer,"4"" x 3"" concentric, BW (ASME B16.9)",4.0,1,pc
+"4""-FLL-00917-A12NR-E",A12NR,Support,pipe support (T-post / steel),4.0,3,pc
+"4""-FLL-00917-A12NR-E",A12NR,Support,"post of the supports, grade to underside of pipe",,19.32,m
+"4""-FLL-00917-A12NR-E",A12NR,Support,rack beam (shoe),4.0,2,pc
+"3""-FLL-00913-A12NR-E",A12NR,Pipe,"3"" STD wall, BE (ASME B36.10M)",3.0,0.77,m
+"3""-FLL-00913-A12NR-E",A12NR,Flange,"3"" WN RF Class 150 (ASME B16.5)",3.0,4,pc
+"3""-FLL-00913-A12NR-E",A12NR,Gasket,"3"" spiral wound, Class 150 (ASME B16.20)",3.0,4,pc
+"3""-FLL-00913-A12NR-E",A12NR,Bolting,"3"" Class 150: 4 stud bolts 5/8"" x 90 mm with 2 nuts each (set)",3.0,4,set
+"3""-FLL-00913-A12NR-E",A12NR,Valve,"3"" gate valve, flanged RF Class 150, F-F 203 mm (ASME B16.10)",3.0,1,pc
+"3""-FLL-00913-A12NR-E",A12NR,Olet,"3"" x 3/4"" weldolet (MSS SP-97)",3.0,2,pc
+"3""-FLL-00913-A12NR-E",A12NR,Pipe,"3/4"" STD wall, BE (ASME B36.10M)",0.75,0.03,m
+"3""-FLL-00913-A12NR-E",A12NR,Valve,"3/4"" gate valve, socket weld / threaded, Class 800 (API 602)",0.75,1,pc
+"3""-FLL-00913-A12NR-E",A12NR,Cap,"3/4"" cap / plug",0.75,1,pc
+"3""-FLL-00913-A12NR-E",A12NR,Valve,"3"" check valve, flanged RF Class 150, F-F 241 mm (ASME B16.10)",3.0,1,pc
+"3""-FLL-00913-A12NR-E",A12NR,Reducer,"3"" x 2"" concentric, BW (ASME B16.9)",3.0,1,pc
+"3""-FLL-00913-A12NR-E",A12NR,Pipe,"2"" STD wall, BE (ASME B36.10M)",2.0,0.05,m
+"3""-FLL-00913-A12NR-E",A12NR,Flange,"2"" WN RF Class 150 (ASME B16.5)",2.0,1,pc
+"3""-FLL-00913-A12NR-E",A12NR,Gasket,"2"" spiral wound, Class 150 (ASME B16.20)",2.0,1,pc
+"3""-FLL-00913-A12NR-E",A12NR,Bolting,"2"" Class 150: 4 stud bolts 5/8"" x 85 mm with 2 nuts each (set)",2.0,1,set
+"3""-FLL-00915-A12NR-E",A12NR,Gasket,"2"" spiral wound, Class 150 (ASME B16.20)",2.0,1,pc
+"3""-FLL-00915-A12NR-E",A12NR,Bolting,"2"" Class 150: 4 stud bolts 5/8"" x 85 mm with 2 nuts each (set)",2.0,1,set
+"3""-FLL-00915-A12NR-E",A12NR,Flange,"2"" WN RF Class 150 (ASME B16.5)",2.0,1,pc
+"3""-FLL-00915-A12NR-E",A12NR,Pipe,"2"" STD wall, BE (ASME B36.10M)",2.0,0.05,m
+"3""-FLL-00915-A12NR-E",A12NR,Reducer,"3"" x 2"" concentric, BW (ASME B16.9)",3.0,1,pc
+"3""-FLL-00915-A12NR-E",A12NR,Pipe,"3"" STD wall, BE (ASME B36.10M)",3.0,4.65,m
+"3""-FLL-00915-A12NR-E",A12NR,Olet,"3"" x 3/4"" weldolet (MSS SP-97)",3.0,2,pc
+"3""-FLL-00915-A12NR-E",A12NR,Flange,"3"" WN RF Class 150 (ASME B16.5)",3.0,4,pc
+"3""-FLL-00915-A12NR-E",A12NR,Gasket,"3"" spiral wound, Class 150 (ASME B16.20)",3.0,4,pc
+"3""-FLL-00915-A12NR-E",A12NR,Bolting,"3"" Class 150: 4 stud bolts 5/8"" x 90 mm with 2 nuts each (set)",3.0,4,set
+"3""-FLL-00915-A12NR-E",A12NR,Valve,"3"" check valve, flanged RF Class 150, F-F 241 mm (ASME B16.10)",3.0,1,pc
+"3""-FLL-00915-A12NR-E",A12NR,Pipe,"3/4"" STD wall, BE (ASME B36.10M)",0.75,0.03,m
+"3""-FLL-00915-A12NR-E",A12NR,Valve,"3/4"" gate valve, socket weld / threaded, Class 800 (API 602)",0.75,1,pc
+"3""-FLL-00915-A12NR-E",A12NR,Cap,"3/4"" cap / plug",0.75,1,pc
+"3""-FLL-00915-A12NR-E",A12NR,Valve,"3"" gate valve, flanged RF Class 150, F-F 203 mm (ASME B16.10)",3.0,1,pc
+"3""-FLL-00915-A12NR-E",A12NR,Elbow,"3"" 90 deg LR, BW (ASME B16.9)",3.0,1,pc
+"3""-FLL-00915-A12NR-E",A12NR,Support,pipe support (T-post / steel),3.0,1,pc
+"3""-FLL-00915-A12NR-E",A12NR,Support,"post of the supports, grade to underside of pipe",,2.71,m
+30-D-0004-V,A12NR,Gasket,"3"" spiral wound, Class 150 (ASME B16.20)",3.0,2,pc
+30-D-0004-V,A12NR,Bolting,"3"" Class 150: 4 stud bolts 5/8"" x 90 mm with 2 nuts each (set)",3.0,2,set
+30-D-0004-V,A12NR,Valve,"3"" gate valve, flanged RF Class 150, F-F 203 mm (ASME B16.10)",3.0,1,pc
+30-D-0004-V,A12NR,Blind,"3"" blind flange RF Class 150 (ASME B16.5)",3.0,1,pc
+"3""-HCD-00518-A13SR-UG",A13SR,Gasket,"3"" spiral wound, Class 150 (ASME B16.20)",3.0,2,pc
+"3""-HCD-00518-A13SR-UG",A13SR,Bolting,"3"" Class 150: 4 stud bolts 5/8"" x 90 mm with 2 nuts each (set)",3.0,2,set
+"3""-HCD-00518-A13SR-UG",A13SR,Valve,"3"" gate valve, flanged RF Class 150, F-F 203 mm (ASME B16.10)",3.0,1,pc
+"3""-HCD-00518-A13SR-UG",A13SR,Flange,"3"" WN RF Class 150 (ASME B16.5)",3.0,1,pc
+"3""-HCD-00518-A13SR-UG",A13SR,Pipe,"3"" STD wall, BE (ASME B36.10M)",3.0,1.83,m
+"2""-LPS-00616-A62NR-E",A62NR,Pipe,"2"" STD wall, BE (ASME B36.10M)",2.0,22.87,m
+"2""-LPS-00616-A62NR-E",A62NR,Elbow,"2"" 90 deg LR, BW (ASME B16.9)",2.0,4,pc
+"2""-LPS-00616-A62NR-E",A62NR,Flange,"2"" WN RF Class 150 (ASME B16.5)",2.0,3,pc
+"2""-LPS-00616-A62NR-E",A62NR,Gasket,"2"" spiral wound, Class 150 (ASME B16.20)",2.0,4,pc
+"2""-LPS-00616-A62NR-E",A62NR,Bolting,"2"" Class 150: 4 stud bolts 5/8"" x 85 mm with 2 nuts each (set)",2.0,4,set
+"2""-LPS-00616-A62NR-E",A62NR,Valve,"2"" gate valve, flanged RF Class 150, F-F 178 mm (ASME B16.10)",2.0,1,pc
+"2""-LPS-00616-A62NR-E",A62NR,Olet,"2"" x 3/4"" weldolet (MSS SP-97)",2.0,1,pc
+"2""-LPS-00616-A62NR-E",A62NR,Pipe,"3/4"" STD wall, BE (ASME B36.10M)",0.75,0.03,m
+"2""-LPS-00616-A62NR-E",A62NR,Valve,"3/4"" gate valve, socket weld / threaded, Class 800 (API 602)",0.75,1,pc
+"2""-LPS-00616-A62NR-E",A62NR,Cap,"3/4"" cap / plug",0.75,1,pc
+"2""-LPS-00616-A62NR-E",A62NR,Valve,"2"" check valve, flanged RF Class 150, F-F 203 mm (ASME B16.10)",2.0,1,pc
+"2""-LPS-00616-A62NR-E",A62NR,Support,rack beam (shoe),2.0,1,pc
+"2""-LPS-00616-A62NR-E",A62NR,Support,pipe support (T-post / steel),2.0,4,pc
+"2""-LPS-00616-A62NR-E",A62NR,Support,"post of the supports, grade to underside of pipe",,30.23,m

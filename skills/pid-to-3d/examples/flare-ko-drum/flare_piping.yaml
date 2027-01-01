@@ -1,0 +1,15 @@
+# Optional piping input for pid23d (all keys optional).
+# Battery-limit points of the P&ID off-page connectors. Without them the tool puts process
+# lines on the lower rack tier and utilities / flare lines on the upper tier, at the rack ends
+# (incoming: west end, outgoing: east end); drain connectors marked utility go underground.
+tie_ins:
+  FLARE HEADER: {at: [0.3, 22.0, 8.0], dir: [1, 0, 0]}     # from the unit flare header, west
+  FLARE STACK:  {at: [29.7, 20.9, 8.0], dir: [-1, 0, 0]}   # to the flare stack, east
+  HCD: {underground: true}                                 # closed HC drain below grade
+
+# P&ID nozzle -> layout nozzle where the ids differ: "<equipment>.<P&ID label or kind>": <layout id>
+nozzle_map:
+  30-P-0004A.suction: S
+  30-P-0004A.discharge: D
+  30-P-0004B.suction: S
+  30-P-0004B.discharge: D

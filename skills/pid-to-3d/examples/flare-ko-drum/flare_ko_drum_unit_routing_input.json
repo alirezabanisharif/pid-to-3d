@@ -1,0 +1,455 @@
+{
+  "project": {
+    "company": "ACME Process Engineering",
+    "title": "HC flare KO drum unit 30 - equipment layout",
+    "client": "Example client",
+    "drawing_no": "30-DD-01-PL-LAY-0001",
+    "rev": "A",
+    "status": "PRELIMINARY"
+  },
+  "units": "m; E=x east, N=y north, EL=z up",
+  "plot": {
+    "origin": [
+      0.0,
+      0.0
+    ],
+    "size": [
+      30.0,
+      26.0
+    ]
+  },
+  "equipment": [
+    {
+      "tag": "PR-01",
+      "name": "Pipe rack",
+      "type": "rack",
+      "pos": [
+        15.0,
+        22.0
+      ],
+      "rot": 0.0,
+      "base_el": 0.0,
+      "top_el": 7.5,
+      "footprint": [
+        [
+          0.0,
+          19.0
+        ],
+        [
+          30.0,
+          19.0
+        ],
+        [
+          30.0,
+          25.0
+        ],
+        [
+          0.0,
+          25.0
+        ]
+      ],
+      "clearance": 0.0,
+      "access": [
+        [
+          0.0,
+          19.0
+        ],
+        [
+          30.0,
+          19.0
+        ],
+        [
+          30.0,
+          25.0
+        ],
+        [
+          0.0,
+          25.0
+        ]
+      ],
+      "keep_clear": [],
+      "on_structure": false,
+      "tiers": [
+        6.0,
+        7.5
+      ],
+      "L": 30.0,
+      "W": 6.0,
+      "bay": 6.0
+    },
+    {
+      "tag": "30-D-0004",
+      "name": "HC flare KO drum",
+      "type": "horizontal_vessel",
+      "pos": [
+        14.0,
+        13.0
+      ],
+      "rot": 0.0,
+      "base_el": 1.9,
+      "top_el": 4.9,
+      "footprint": [
+        [
+          8.55,
+          11.5
+        ],
+        [
+          19.45,
+          11.5
+        ],
+        [
+          19.45,
+          14.5
+        ],
+        [
+          8.55,
+          14.5
+        ]
+      ],
+      "clearance": 1.5,
+      "access": [
+        [
+          7.05,
+          10.0
+        ],
+        [
+          20.95,
+          10.0
+        ],
+        [
+          20.95,
+          16.0
+        ],
+        [
+          7.05,
+          16.0
+        ]
+      ],
+      "keep_clear": [],
+      "on_structure": false
+    },
+    {
+      "tag": "30-P-0004A",
+      "name": "Flare pump A",
+      "type": "pump",
+      "pos": [
+        12.0,
+        5.0
+      ],
+      "rot": 90.0,
+      "base_el": 0.0,
+      "top_el": 0.75,
+      "footprint": [
+        [
+          12.35,
+          4.2
+        ],
+        [
+          12.35,
+          5.8
+        ],
+        [
+          11.65,
+          5.8
+        ],
+        [
+          11.65,
+          4.2
+        ]
+      ],
+      "clearance": 1.0,
+      "access": [
+        [
+          13.35,
+          3.2
+        ],
+        [
+          13.35,
+          6.8
+        ],
+        [
+          10.65,
+          6.8
+        ],
+        [
+          10.65,
+          3.2
+        ]
+      ],
+      "keep_clear": [],
+      "on_structure": false
+    },
+    {
+      "tag": "30-P-0004B",
+      "name": "Flare pump B",
+      "type": "pump",
+      "pos": [
+        16.0,
+        5.0
+      ],
+      "rot": 90.0,
+      "base_el": 0.0,
+      "top_el": 0.75,
+      "footprint": [
+        [
+          16.35,
+          4.2
+        ],
+        [
+          16.35,
+          5.8
+        ],
+        [
+          15.65,
+          5.8
+        ],
+        [
+          15.65,
+          4.2
+        ]
+      ],
+      "clearance": 1.0,
+      "access": [
+        [
+          17.35,
+          3.2
+        ],
+        [
+          17.35,
+          6.8
+        ],
+        [
+          14.65,
+          6.8
+        ],
+        [
+          14.65,
+          3.2
+        ]
+      ],
+      "keep_clear": [],
+      "on_structure": false
+    },
+    {
+      "tag": "RD-01",
+      "name": "",
+      "type": "road",
+      "pos": [
+        15.0,
+        1.25
+      ],
+      "rot": 0.0,
+      "base_el": 0.0,
+      "top_el": 1.0,
+      "footprint": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          30.0,
+          0.0
+        ],
+        [
+          30.0,
+          2.5
+        ],
+        [
+          0.0,
+          2.5
+        ]
+      ],
+      "clearance": 0.0,
+      "access": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          30.0,
+          0.0
+        ],
+        [
+          30.0,
+          2.5
+        ],
+        [
+          0.0,
+          2.5
+        ]
+      ],
+      "keep_clear": [],
+      "on_structure": false
+    }
+  ],
+  "nozzles": [
+    {
+      "equipment": "30-D-0004",
+      "id": "N1",
+      "size": "DN650",
+      "service": "Flare gas inlet",
+      "rating": "",
+      "E": 10.4,
+      "N": 13.0,
+      "EL": 5.0,
+      "dir": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "equipment": "30-D-0004",
+      "id": "N5",
+      "size": "DN750",
+      "service": "Gas to flare stack",
+      "rating": "",
+      "E": 17.8,
+      "N": 13.0,
+      "EL": 5.0,
+      "dir": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "equipment": "30-D-0004",
+      "id": "N2",
+      "size": "DN50",
+      "service": "LP steam (steam-out)",
+      "rating": "",
+      "E": 8.45,
+      "N": 13.0,
+      "EL": 4.1,
+      "dir": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "equipment": "30-D-0004",
+      "id": "V",
+      "size": "DN80",
+      "service": "Vent",
+      "rating": "",
+      "E": 15.2,
+      "N": 13.0,
+      "EL": 5.0,
+      "dir": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "equipment": "30-D-0004",
+      "id": "N6",
+      "size": "DN150",
+      "service": "Liquid outlet to pumps",
+      "rating": "",
+      "E": 14.0,
+      "N": 12.4,
+      "EL": 1.8,
+      "dir": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "equipment": "30-D-0004",
+      "id": "D1",
+      "size": "DN80",
+      "service": "Drain to HCD",
+      "rating": "",
+      "E": 11.5,
+      "N": 13.6,
+      "EL": 1.8,
+      "dir": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "equipment": "30-P-0004A",
+      "id": "S",
+      "size": "DN80",
+      "service": "Suction",
+      "rating": "",
+      "E": 12.0,
+      "N": 5.9,
+      "EL": 0.45,
+      "dir": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "equipment": "30-P-0004A",
+      "id": "D",
+      "size": "DN50",
+      "service": "Discharge",
+      "rating": "",
+      "E": 12.0,
+      "N": 5.45,
+      "EL": 0.85,
+      "dir": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "equipment": "30-P-0004B",
+      "id": "S",
+      "size": "DN80",
+      "service": "Suction",
+      "rating": "",
+      "E": 16.0,
+      "N": 5.9,
+      "EL": 0.45,
+      "dir": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "equipment": "30-P-0004B",
+      "id": "D",
+      "size": "DN50",
+      "service": "Discharge",
+      "rating": "",
+      "E": 16.0,
+      "N": 5.45,
+      "EL": 0.85,
+      "dir": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "line": "6\"-FLL-00911-A12NR-E",
+      "from": "30-D-0004.N6",
+      "to": "30-P-0004A.S",
+      "size": "DN150",
+      "service": "",
+      "est_length_m": 9.8
+    },
+    {
+      "line": "4\"-FLL-00914-A12NR-E",
+      "from": "30-D-0004.N6",
+      "to": "30-P-0004B.S",
+      "size": "DN150",
+      "service": "",
+      "est_length_m": 9.8
+    }
+  ]
+}

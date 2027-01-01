@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pid23d"
+version = "0.11.0"
+description = "Detailed P&ID + plot plan -> 3D piping model with standard fittings, PCF per line, MTO and layout checks"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Alireza Banisharif"}]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.22", "pyyaml>=6"]
+keywords = ["P&ID", "3D piping", "pipe routing", "PCF", "isometric", "MTO", "plant design", "process engineering"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Manufacturing",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering",
+]
+
+[project.urls]
+Homepage = "https://github.com/alirezabanisharif/pid-to-3d"
+Issues = "https://github.com/alirezabanisharif/pid-to-3d/issues"
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+pid23d = "pid23d.cli:main"
+
+# the code lives inside the Claude skill folder, so the repo is a pip package and a Claude plugin
+[tool.setuptools.packages.find]
+where = ["skills/pid-to-3d/scripts"]
+
+[tool.pytest.ini_options]
+pythonpath = ["skills/pid-to-3d/scripts"]

@@ -1,0 +1,75 @@
+# HC flare KO drum unit (unit 30) - equipment layout input for pid-to-layout
+# P&ID: 30-DD-01-PR-PID-0003 (flare-ko-drum-pid, detailed).
+# Drum elevated so that the pumps have NPSH; pumps south of the drum, pipe rack
+# along the north edge carrying the flare header in, the line to the flare stack,
+# LP steam and the slop line.
+project:
+  company: ACME Process Engineering
+  title: HC flare KO drum unit 30 - equipment layout
+  client: Example client
+  drawing_no: 30-DD-01-PL-LAY-0001
+  rev: A
+  status: PRELIMINARY
+
+plot:
+  origin: [0, 0]
+  size: [30, 26]
+
+equipment:
+  - tag: PR-01
+    name: Pipe rack
+    type: rack
+    pos: [15.0, 22.0]
+    L: 30.0
+    W: 6.0
+    bay: 6.0
+    tiers: [6.0, 7.5]
+
+  - tag: 30-D-0004
+    name: HC flare KO drum
+    type: horizontal_vessel
+    pos: [14.0, 13.0]
+    L: 10.9            # 9400 T/T + 2 x 2:1 heads
+    D: 3.0
+    cl_el: 3.4         # bottom of shell EL 1.9 for pump NPSH
+    clearance: 1.5
+    nozzles:
+      - {id: N1, size: DN650, service: Flare gas inlet, face: top, at: [-3.6, 0]}
+      - {id: N5, size: DN750, service: Gas to flare stack, face: top, at: [3.8, 0]}
+      - {id: N2, size: DN50, service: LP steam (steam-out), face: W, elev: 2.2}
+      - {id: V, size: DN80, service: Vent, face: top, at: [1.2, 0]}
+      - {id: N6, size: DN150, service: Liquid outlet to pumps, face: bottom, at: [0.0, -0.6]}
+      - {id: D1, size: DN80, service: Drain to HCD, face: bottom, at: [-2.5, 0.6]}
+
+  - tag: 30-P-0004A
+    name: Flare pump A
+    type: pump
+    pos: [12.0, 5.0]
+    rot: 90            # suction end faces north, towards the drum
+    L: 1.6
+    W: 0.7
+    H: 0.75
+    nozzles:
+      - {id: S, size: DN80, service: Suction, face: E, elev: 0.45}
+      - {id: D, size: DN50, service: Discharge, face: top, at: [0.45, 0]}
+
+  - tag: 30-P-0004B
+    name: Flare pump B
+    type: pump
+    follow: {tag: 30-P-0004A, offset: [4.0, 0]}
+    rot: 90
+    L: 1.6
+    W: 0.7
+    H: 0.75
+    nozzles:
+      - {id: S, size: DN80, service: Suction, face: E, elev: 0.45}
+      - {id: D, size: DN50, service: Discharge, face: top, at: [0.45, 0]}
+
+  - tag: RD-01
+    type: road
+    edge: S
+    W: 2.5
+
+connections:
+  - {line: '6"-FLL-00911-A12NR-E', from: 30-D-0004.N6, to: 30-P-0004A.S}
+  - {line: '4"-FLL-00914-A12NR-E', from: 30-D-0004.N6, to: 30-P-0004B.S}

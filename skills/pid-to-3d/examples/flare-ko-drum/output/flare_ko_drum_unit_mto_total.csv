@@ -1,0 +1,57 @@
+category,description,qty,unit
+Blind,"3"" blind flange RF Class 150 (ASME B16.5)",1,pc
+Bolting,"2"" Class 150: 4 stud bolts 5/8"" x 85 mm with 2 nuts each (set)",6,set
+Bolting,"26"" Class 150: 24 stud bolts 1 1/4"" x 215 mm with 2 nuts each (set)",2,set
+Bolting,"3"" Class 150: 4 stud bolts 5/8"" x 90 mm with 2 nuts each (set)",14,set
+Bolting,"30"" Class 150: 28 stud bolts 1 1/4"" x 230 mm with 2 nuts each (set)",1,set
+Bolting,"4"" Class 150: 8 stud bolts 5/8"" x 90 mm with 2 nuts each (set)",6,set
+Bolting,"6"" Class 150: 8 stud bolts 3/4"" x 100 mm with 2 nuts each (set)",2,set
+Cap,"3/4"" cap / plug",3,pc
+Elbow,"2"" 90 deg LR, BW (ASME B16.9)",4,pc
+Elbow,"26"" 90 deg LR, BW (ASME B16.9)",2,pc
+Elbow,"3"" 90 deg LR, BW (ASME B16.9)",1,pc
+Elbow,"30"" 90 deg LR, BW (ASME B16.9)",2,pc
+Elbow,"4"" 90 deg LR, BW (ASME B16.9)",4,pc
+Elbow,"6"" 90 deg LR, BW (ASME B16.9)",3,pc
+Flange,"2"" WN RF Class 150 (ASME B16.5)",5,pc
+Flange,"26"" WN RF Class 150 (ASME B16.5)",1,pc
+Flange,"3"" WN RF Class 150 (ASME B16.5)",11,pc
+Flange,"30"" WN RF Class 150 (ASME B16.5)",1,pc
+Flange,"4"" WN RF Class 150 (ASME B16.5)",4,pc
+Flange,"6"" WN RF Class 150 (ASME B16.5)",1,pc
+Gasket,"2"" spiral wound, Class 150 (ASME B16.20)",6,pc
+Gasket,"26"" spiral wound, Class 150 (ASME B16.20)",2,pc
+Gasket,"3"" spiral wound, Class 150 (ASME B16.20)",14,pc
+Gasket,"30"" spiral wound, Class 150 (ASME B16.20)",1,pc
+Gasket,"4"" spiral wound, Class 150 (ASME B16.20)",6,pc
+Gasket,"6"" spiral wound, Class 150 (ASME B16.20)",2,pc
+Olet,"2"" x 3/4"" weldolet (MSS SP-97)",1,pc
+Olet,"3"" x 3/4"" weldolet (MSS SP-97)",6,pc
+Olet,"30"" x 3/4"" weldolet (MSS SP-97)",1,pc
+Pipe,"2"" STD wall, BE (ASME B36.10M)",23.0,m
+Pipe,"26"" STD wall, BE (ASME B36.10M)",17.5,m
+Pipe,"3"" STD wall, BE (ASME B36.10M)",7.7,m
+Pipe,"3/4"" STD wall, BE (ASME B36.10M)",0.1,m
+Pipe,"30"" STD wall, BE (ASME B36.10M)",18.1,m
+Pipe,"4"" STD wall, BE (ASME B36.10M)",42.6,m
+Pipe,"6"" STD wall, BE (ASME B36.10M)",5.8,m
+Reducer,"3"" x 2"" concentric, BW (ASME B16.9)",2,pc
+Reducer,"4"" x 3"" concentric, BW (ASME B16.9)",1,pc
+Reducer,"4"" x 3"" eccentric, BW (ASME B16.9)",2,pc
+Reducer,"6"" x 4"" concentric, BW (ASME B16.9)",1,pc
+Strainer,"4"" temporary cone strainer in spool STR-0007A",1,pc
+Strainer,"4"" temporary cone strainer in spool STR-0007B",1,pc
+Support,grade support,6,pc
+Support,pipe support (T-post / steel),10,pc
+Support,"post of the supports, grade to underside of pipe",69.8,m
+Support,rack beam (shoe),5,pc
+Tee,"4"" x 3"" reducing tee, BW (ASME B16.9)",1,pc
+Tee,"6"" x 4"" reducing tee, BW (ASME B16.9)",1,pc
+Valve,"2"" check valve, flanged RF Class 150, F-F 203 mm (ASME B16.10)",1,pc
+Valve,"2"" gate valve, flanged RF Class 150, F-F 178 mm (ASME B16.10)",1,pc
+Valve,"26"" gate valve, flanged RF Class 150, F-F 559 mm (ASME B16.10)",1,pc
+Valve,"3"" check valve, flanged RF Class 150, F-F 241 mm (ASME B16.10)",2,pc
+Valve,"3"" gate valve, flanged RF Class 150, F-F 203 mm (ASME B16.10)",4,pc
+Valve,"3/4"" gate valve, socket weld / threaded, Class 800 (API 602)",3,pc
+Valve,"4"" gate valve, flanged RF Class 150, F-F 229 mm (ASME B16.10)",2,pc
+Valve,"6"" ball valve actuated (on-off) SDV-0110, flanged RF Class 150, F-F 394 mm (ASME B16.10)",1,pc
