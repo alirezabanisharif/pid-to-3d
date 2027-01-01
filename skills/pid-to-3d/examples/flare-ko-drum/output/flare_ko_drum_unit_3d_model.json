@@ -8899,6 +8899,7 @@
     0,
     0
    ],
+   "stays": "locked or car-sealed valve: it stays where the P&ID shows it, beside what it isolates",
    "platform": "PF-01",
    "above_floor": 1.73,
    "handwheel_el": 5.28,
@@ -11264,6 +11265,7 @@
     1,
     0
    ],
+   "stays": "vent at the high point of the equipment",
    "platform": "PF-02",
    "above_floor": 0.5,
    "handwheel_el": 5.1,

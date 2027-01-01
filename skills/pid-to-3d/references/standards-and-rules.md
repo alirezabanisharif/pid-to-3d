@@ -46,13 +46,15 @@ PT 25 mm, E 40 mm, C 40 mm, S 50 mm.
 ## Access to valves
 
 Values of `ACCESS` in `standards.py`, in metres (the load in kN/m2). "assumed" marks a choice of this tool that comes from no
-standard: replace it with the project's own value. Both sources are free to read:
+standard: replace it with the project's own value. OSHA and ABS are free to read:
 
 * OSHA: [29 CFR 1910.23](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.23) (ladders),
   [1910.28](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.28) and
   [1910.29](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.29) (guard rails, toe boards, gates).
 * ABS: American Bureau of Shipping, *Guide for Ergonomic Notations*, 2021, section 4. It is written for ships and offshore
   units; it is used here because it gives heights for handwheels with figures. A plant may have its own rule.
+* EN ISO 14122-4:2016 for ladder cages, which OSHA no longer sets dimensions for. Its values are taken from published
+  summaries of the standard, not from the standard itself: check them in your copy.
 
 | Rule | Value | Source |
 |---|---|---|
@@ -83,6 +85,11 @@ standard: replace it with the project's own value. Both sources are free to read
 | gate | - | OSHA 1910.29(b)(13)(i): self-closing gate with top rail and midrail at the ladder |
 | ladder fall arrest | 7.3 | OSHA 1910.28(b)(9): fall arrest or ladder safety system above 7.3 m |
 | ladder landing | 6 | ABS 4/3.5: intermediate platform when a ladder is over 6 m |
+| cage from | 3 | EN ISO 14122-4:2016, 4.2.1: fall protection from a fall height of 3000 mm |
+| cage start | 2.3 | EN ISO 14122-4:2016, 5.5.1.2: lowest hoop 2200 to 3000 mm above the floor below |
+| cage hoops | 1.5 | EN ISO 14122-4:2016, 5.5.1: hoops at most 1500 mm apart |
+| cage size | 0.7 | EN ISO 14122-4:2016, 5.5.1: 650 to 800 mm across and from rung to cage |
+| bracket span | 1.4 | assumed: distance of the brackets on a shell, at the outer edge |
 | load | 2 | ABS 4/6.2.2: 2.0 kN/m2 on the floor and 1.5 kN on a spot, for the structural engineer |
 | gap | 0.05 | assumed: floor to equipment and pipes |
 | floor depth | 0.13 | assumed: 30 mm grating on a 100 mm channel frame |
@@ -96,13 +103,27 @@ How the tool uses them:
 2. A valve on a nozzle that fits in no direction gets a piece of pipe between the nozzle and the valve, as long as needed.
 3. A handwheel above 2.0 m from grade (common layout practice, not a standard) is first turned to a side if that brings it
    below 2.0 m.
-4. Else it gets a platform. Neighbouring valves share one when their stems can be turned to it. Valves that are seldom used
+4. A valve out of reach comes down along its own line to EL 1.25 (`valve_el`), in P&ID order and before the first branch, when
+   the line comes down there anyway. Drains below or beside a vessel are led down; below a column on a skirt the valve stands
+   outside the skirt (common practice). What stays up, with the reason in the report:
+   * the block valves of a relief valve: API 520 Part II wants a short inlet line (at most 3 % of the set pressure lost) that
+     drains back into the vessel, so a relief valve on its own top nozzle stays at the top;
+   * vents at the high point, and locked or car-sealed valves;
+   * valves on a line that reaches its nozzle from above: bringing them down would take a loop with a low point;
+   * what you list under `valves_at_nozzle`.
+5. Else it gets a platform. Neighbouring valves share one when their stems can be turned to it. Valves that are seldom used
    (locked, car-sealed, vents, drains) may have their handwheel lower above the floor (ABS Category 2).
-5. The floor stands on posts on grade, or where that is too high, on brackets bolted to clips of a vertical vessel. It keeps
+6. On a column or another vertical vessel the floor is a segment of a ring round the shell, on brackets bolted to clips. A climb
+   over 6 m is cut into flights that are set off against each other, each with a landing; a landing serves a manway when one is at
+   the right height. Flights of 3 m and more have a cage. Beside other equipment the floor stands on posts on grade. It keeps
    clear of pipes, equipment and steel, with headroom above it.
-6. When there is no room, the finding stays in the report and asks for an extension stem or a chain operator.
+7. When there is no room, the finding stays in the report and asks for an extension stem or a chain operator.
 
-The platforms are removable: bolted joints only, nothing welded to equipment or pipes. They are a layout for space, access and
+Pipes beside a tall vessel: a riser within 1.5 m of the shell is held by guides on it, at most 6 m apart, and a level pipe rests on
+a bracket; above the racks a line comes down beside the shell instead of on posts of that height (1.5 m, 6 m: assumed).
+
+The platforms are removable: bolted joints only. Beside other equipment nothing is welded to the equipment; on a vertical vessel
+the vessel maker welds the clips on, and gets the loads. They are a layout for space, access and
 quantities; a structural engineer designs the steel, the anchors and the clips.
 
 ## Placement rules (how the model is built)

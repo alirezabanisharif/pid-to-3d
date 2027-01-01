@@ -2,8 +2,7 @@
 
 A handwheel above the reach of a person on the ground gets a platform: grating on a channel frame, guard rails, toe plates
 and a fixed ladder, on its own posts beside the equipment. All joints are bolted and nothing is welded to the vessel or the
-pipes, so it can be taken away for maintenance. Above MAX_POST beside a vertical vessel it hangs on brackets bolted to
-clips of the vessel instead.
+pipes, so it can be taken away for maintenance. At a column or another vertical vessel the shell carries it instead: see rings.
 
 The heights, reaches, rails and ladders follow the sources named in standards.ACCESS. The steel is a layout, not a design:
 sections and posts are assumed, the load to design for is given in the report.
@@ -13,7 +12,7 @@ import math
 
 import numpy as np
 
-from . import standards as S
+from . import rings, standards as S
 from .envelope import LYING, VERTICAL, operator, solids
 from .router import Router
 from .shapes import valve_size
@@ -51,6 +50,9 @@ class _Space:
             if s.get("post"):
                 x, y, z = s["at"]
                 self.items.append(("box", np.array([x - .1, y - .1, 0]), np.array([x + .1, y + .1, z])))
+            elif s.get("arm"):
+                p, q = np.array(s["arm"], float)
+                self.items.append(("box", np.minimum(p, q) - [.05, .05, .1], np.maximum(p, q) + .05))
         for e in m.ri["equipment"]:
             bx = Router.bbox(e["footprint"])
             if e["type"] == "road":
@@ -203,6 +205,11 @@ def _search(m, group, options):
     at = np.array([operator(v)[3] for v in group])
     x0, y0 = np.floor(at[:, 0].min() - 5), np.floor(at[:, 1].min() - 5)
     sp = _Space(m, x0, y0, np.ceil(at[:, 0].max() + 5), np.ceil(at[:, 1].max() + 5), skip=group)
+    shell = rings.shell_of(m, group, sp)
+    if shell:
+        got = rings.search(m, shell, group, options, _heights, _reach)
+        if got:
+            return got
     own = [[int(q) for q in operator(v)[1].round()] for v in group]
     sides = [own]                                   # each valve may turn its stem, so that one platform serves them all
     for pick in itertools.islice(itertools.product(*[[o] + [s for s in options.get(id(v), []) if s != o]
@@ -591,6 +598,9 @@ def add(m, options):
             continue
         for v, s in zip(vs, got[1]["stems"]):
             v["stem"] = [int(round(q)) for q in s]
+        if got[1].get("ring"):
+            m.platforms += rings.floors(len(m.platforms) + 1, got[1], vs)
+            continue
         m.platforms.append(_build(f"PF-{len(m.platforms) + 1:02d}", got[1], vs))
     return m.platforms
 
@@ -600,5 +610,6 @@ def rows(platforms):
     text = {"grating": ("floor grating 30 mm", "m2"), "frame": ("channel frame 100 mm (assumed)", "m"),
             "posts": ("posts (section assumed)", "m"), "anchors": ("anchor bolts of the posts", "pc"),
             "bracing": ("bracing of the posts (assumed)", "m"), "brackets": ("brackets with clips, bolted", "pc"), "rail": ("guard rail with midrail and toe plate", "m"),
-            "ladder": ("fixed ladder", "m")}
+            "ring_brackets": ("brackets on the shell, each with 2 clips for the vessel maker to weld on", "pc"),
+            "ladder": ("fixed ladder", "m"), "cage": ("ladder cage", "m")}
     return [(p["mark"], "removable platform: " + text[k][0], q, text[k][1]) for p in platforms for k, q in p["qty"].items()]

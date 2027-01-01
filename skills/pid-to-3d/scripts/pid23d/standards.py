@@ -28,6 +28,11 @@ RULES = {
     "clear_pipe": 0.025,          # m clear between pipe / flange / insulation of adjacent lines
                                   #   (Bausbacher & Hunt, pipe rack spacing)
     "bop_min": 0.3,               # m minimum bottom of pipe above grade (sleeper / grade piping)
+    "valve_el": 1.25,             # m above grade, middle of a valve brought down along its line: a level stem is then
+                                  #   inside the 1067 to 1753 mm of ABS figure 30
+    "shell_support": 1.5,         # m from the shell of a vertical vessel within which it carries a pipe (assumed)
+    "shell_support_from": 3.0,    # m above grade: lower ones stand on a post (assumed)
+    "riser_guides": 6.0,          # m between the guides of a riser on a vessel (assumed)
 }
 
 # Access to valves: value and the source it is taken from. ABS = American Bureau of Shipping, Guide for Ergonomic
@@ -61,6 +66,11 @@ ACCESS = {
     "gate": (0, "OSHA 1910.29(b)(13)(i): self-closing gate with top rail and midrail at the ladder"),
     "ladder_fall_arrest": (7.3, "OSHA 1910.28(b)(9): fall arrest or ladder safety system above 7.3 m"),
     "ladder_landing": (6.0, "ABS 4/3.5: intermediate platform when a ladder is over 6 m"),
+    "cage_from": (3.0, "EN ISO 14122-4:2016, 4.2.1: fall protection from a fall height of 3000 mm"),
+    "cage_start": (2.3, "EN ISO 14122-4:2016, 5.5.1.2: lowest hoop 2200 to 3000 mm above the floor below"),
+    "cage_hoops": (1.5, "EN ISO 14122-4:2016, 5.5.1: hoops at most 1500 mm apart"),
+    "cage_size": (0.7, "EN ISO 14122-4:2016, 5.5.1: 650 to 800 mm across and from rung to cage"),
+    "bracket_span": (1.4, "assumed: distance of the brackets on a shell, at the outer edge"),
     "load": (2.0, "ABS 4/6.2.2: 2.0 kN/m2 on the floor and 1.5 kN on a spot, for the structural engineer"),
     "gap": (0.05, "assumed: floor to equipment and pipes"),
     "floor_depth": (0.13, "assumed: 30 mm grating on a 100 mm channel frame"),

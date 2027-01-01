@@ -143,7 +143,7 @@ def test_valve_too_near_the_equipment_gets_a_spool():
 
 def test_every_access_value_names_its_source():
     for k, (_, src) in S.ACCESS.items():
-        assert src.startswith(("ABS ", "OSHA 1910.", "assumed")), k
+        assert src.startswith(("ABS ", "OSHA 1910.", "EN ISO 14122-4:2016", "assumed")), k
 
 
 def test_bodies_of_the_equipment():

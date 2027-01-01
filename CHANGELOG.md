@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.13.0 - 2027-01-01
+
+* **Valves come down.** A valve out of reach moves along its own line to where it is worked from grade, in P&ID order, when the line
+  comes down there anyway. Drains are led down, and out of the skirt of a column. The report lists each valve that moved, and
+  why the others stay up. Keys: `valves_at_nozzle`, `valves_low`.
+* **Platforms on a column hang on its shell**: ring segments on brackets bolted to clips, no posts from grade. Ladders in
+  flights of at most 6 m with landings (one at the manway where it fits) and cages (EN ISO 14122-4).
+* **Pipes beside a column are carried by it**: guides and brackets on the shell instead of posts of 20 m, and lines from the top
+  come down beside the shell.
+* Models without a vertical vessel do not change, except for the wording of the report.
+
 ## 0.12.0 - 2027-01-01
 
 * **Fixed: a valve could stand in the vessel it is bolted to.** The handwheel of the 26" valve in the flare example went into its

@@ -30,6 +30,8 @@ WALK_FACTOR = 3.0           # a level run lower than head height, away from the 
 CLIMB_FACTOR = 4.0          # a pump suction that rises towards the pump: a pocket for gas
 LANE_FACTOR = 0.35
 SOFT_FACTOR = 5.0
+ALOFT_FACTOR = 1.6          # higher than the racks and not beside the tall vessel that could carry the pipe
+BESIDE = 1.0                # m from the shell: still carried by it
 BEND = 2.5
 SKEW = 6                    # direction "index" of a nozzle that points between E and N
 CLEAR = 0.35
@@ -62,6 +64,7 @@ class Router:
         self.eq_index = {e["tag"]: k for k, e in enumerate(eqs)}
         self.racks = [e for e in eqs if e["type"] == "rack"]
         self._build()
+        self.aloft = self._aloft()
         self.near_eq = np.zeros(shape[:2], bool)    # over and right beside equipment nobody walks
         for e in eqs:
             if e["type"] not in ("rack", "road"):
@@ -97,6 +100,27 @@ class Router:
     def bbox(poly):
         xs, ys = [p[0] for p in poly], [p[1] for p in poly]
         return min(xs), min(ys), max(xs), max(ys)
+
+    def _aloft(self):
+        """Cells above the racks where nothing carries a pipe, on a plot with a tall vertical vessel: a line from its top
+        comes down along the shell, not on a post of that height."""
+        from .envelope import VERTICAL
+        out = np.zeros(self.solid.shape, bool)
+        level = max([max(r["tiers"]) for r in self.racks] + [6.0]) + 1.5
+        tall = [e for e in self.ri["equipment"] if e["type"] in VERTICAL and e["top_el"] > level]
+        if not tall:
+            return out
+        gx, gy = np.meshgrid(self.xs, self.ys, indexing="ij")
+        for k, z in enumerate(self.zs):
+            if z <= level:
+                continue
+            out[:, :, k] = True
+            for e in tall:
+                x0, y0, x1, y1 = self.bbox(e["footprint"])
+                if z <= e["top_el"] + 1.5:
+                    d = np.hypot(gx - (x0 + x1) / 2, gy - (y0 + y1) / 2) - min(x1 - x0, y1 - y0) / 2
+                    out[:, :, k] &= d > BESIDE
+        return out
 
     # ------------------------------------------------------------ obstacles
     def _build(self):
@@ -197,6 +221,7 @@ class Router:
         lane = self.lane.astype(np.uint8).tobytes()
         soft = ((self.soft >= 0) & ~np.isin(self.soft, list(owners))).tobytes()
         near_eq = self.near_eq.tobytes()
+        aloft = self.aloft.tobytes()
         far = {}
         gpts = np.array([self.xyz(g) for g in goals])
         lo, hi = gpts.min(0).tolist(), gpts.max(0).tolist()
@@ -263,6 +288,8 @@ class Router:
                         step *= WALK_FACTOR
                     elif upright:
                         step *= CLIMB_FACTOR
+                    elif aloft[q]:
+                        step *= ALOFT_FACTOR
                     c += step
                     full = not bend or run >= min_leg - 1e-6
                     if full or (m in goals and run >= min_end - 1e-6):

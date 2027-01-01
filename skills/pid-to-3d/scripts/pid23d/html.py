@@ -277,7 +277,7 @@ for(const c of D.components){
  else if(c.type==='UNDERGROUND'){ const o=new THREE.Mesh(new THREE.ConeGeometry(0.15,0.2,16),mat('#6b5638')); o.position.copy(V(c.ep1)).add(new THREE.Vector3(0,0,0.4)); o.rotation.x=-Math.PI/2; add(o,c); }
 }
 const supM=mat('#55606e');
-for(const s of D.supports){ const p=s.at; const r=0.5*(sizeOD('DN'+({0.5:15,0.75:20,1:25,1.25:32,1.5:40,2:50,2.5:65,3:80,4:100,5:125,6:150,8:200,10:250,12:300,14:350,16:400,18:450,20:500,24:600,26:650,30:750}[s.size]||100)));
+for(const s of D.supports){ const p=s.at; if(s.shapes){ draw(s.shapes,o=>{o.userData={kind:'support',tag:s.tag,name:s.type}; pipeGroup.add(o);}); continue; } const r=0.5*(sizeOD('DN'+({0.5:15,0.75:20,1:25,1.25:32,1.5:40,2:50,2.5:65,3:80,4:100,5:125,6:150,8:200,10:250,12:300,14:350,16:400,18:450,20:500,24:600,26:650,30:750}[s.size]||100)));
  const shoe=box([p[0],p[1],p[2]-r-0.05],[0.25,0.25,0.1],supM); shoe.userData={kind:'support',tag:s.tag,name:s.type}; pipeGroup.add(shoe);
  if(!/rack/.test(s.type)){ const h=p[2]-r-0.1; if(h>0.05){const post=box([p[0],p[1],h/2],[0.15,0.15,h],supM); post.userData=shoe.userData; pipeGroup.add(post);} } }
 
@@ -285,7 +285,7 @@ for(const s of D.supports){ const p=s.at; const r=0.5*(sizeOD('DN'+({0.5:15,0.75
 const pfGroup=new THREE.Group(); scene.add(pfGroup); const PF=D.platforms||[];
 for(const p of PF) for(const q of p.parts) draw(q.shapes,o=>{o.userData={kind:'platform',tag:p.mark,part:q.name,p}; pfGroup.add(o);});
 // the floor is grating: bars drawn on its top
-for(const p of PF){const [x0,y0,x1,y1]=p.rect, z=p.floor_el+.002, P=[]; for(let x=x0+.03;x<x1;x+=.034)P.push(x,y0,z,x,y1,z); for(let y=y0+.05;y<y1;y+=.1)P.push(x0,y,z,x1,y,z);
+for(const p of PF){const [x0,y0,x1,y1]=p.rect, z=p.floor_el+.002, P=[], R=p.ring; if(R){const [cx,cy]=R.c, n=Math.round((R.b-R.a)*R.r1/.04), q=(r,t)=>[cx+r*Math.cos(t),cy+r*Math.sin(t),z]; for(let i=1;i<n;i++){const t=R.a+(R.b-R.a)*i/n; P.push(...q(R.r0,t),...q(R.r1,t));} for(let r=R.r0+.1;r<R.r1;r+=.1)for(let i=0;i<24;i++)P.push(...q(r,R.a+(R.b-R.a)*i/24),...q(r,R.a+(R.b-R.a)*(i+1)/24));} else for(let x=x0+.03;x<x1;x+=.034)P.push(x,y0,z,x,y1,z); if(!R)for(let y=y0+.05;y<y1;y+=.1)P.push(x0,y,z,x1,y,z);
  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); const o=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#4d5763',transparent:true,opacity:.55})); o.userData={pass:true}; pfGroup.add(o);}
 
 // ---------------------------------------------------------------- views
@@ -304,10 +304,10 @@ if(insLines.size){bins.onclick=()=>setIns((insMode+1)%3); setIns(0);
  document.getElementById('inslist').innerHTML='The grey shell around these pipes is their insulation, not a shadow. Switch it with the button Insulation.'+[...insLines].map(([t,v])=>`<div><span class="tag">${t}</span> ${Math.round(v*1000)} mm</div>`).join('');}
 else {bins.remove(); document.getElementById('insh').remove();}
 
-const bpf=document.getElementById('bpf');
+const p0=u=>u.p.posts==='ring'; const bpf=document.getElementById('bpf');
 if(PF.length){const setPf=on=>{pfGroup.visible=on; bpf.textContent='Platforms: '+(on?'on':'removed'); bpf.classList.toggle('on',on);}; bpf.onclick=()=>setPf(!pfGroup.visible); setPf(true); window.__platforms=setPf;
- document.getElementById('pflist').innerHTML='<div class="sub">For the valves that nobody reaches from grade. Bolted together, nothing welded to the equipment: take them away with the button Platforms.</div>';
- for(const p of PF){const el=document.createElement('div'); el.className='iss'; el.innerHTML=`<span class="tag">${p.mark}</span> removable, floor EL ${p.floor_el.toFixed(2)}, ${p.size.map(v=>v.toFixed(2)).join(' x ')} m<div class="sub">${p.on}</div>`+p.valves.map(v=>`<div><span class="tag">${v.item||v.line}</span> ${v.type} ${v.size}": handwheel ${v.above_floor.toFixed(2)} m above the floor</div>`).join('');
+ document.getElementById('pflist').innerHTML='<div class="sub">For the valves that nobody reaches from grade. Bolted together, so they can be taken away: button Platforms. On a column the shell carries them, bolted to clips.</div>';
+ for(const p of PF){const el=document.createElement('div'); el.className='iss'; el.innerHTML=`<span class="tag">${p.mark}</span> removable, floor EL ${p.floor_el.toFixed(2)}, ${p.size.map(v=>v.toFixed(2)).join(' x ')} m<div class="sub">${p.use?p.use+'; ':''}${p.on}</div>`+p.valves.map(v=>`<div><span class="tag">${v.item||v.line}</span> ${v.type} ${v.size}": handwheel ${v.above_floor.toFixed(2)} m above the floor</div>`).join('');
   el.style.cursor='pointer'; el.onclick=()=>{setPf(true); const [a,b,c,d]=p.rect; window.__look([(a+c)/2,(b+d)/2,p.floor_el+.3],[-1,-1.2,.6],6+Math.hypot(c-a,d-b)*1.6);}; document.getElementById('pflist').appendChild(el);}}
 else {bpf.remove(); document.getElementById('pfh').remove();}
 
@@ -367,7 +367,7 @@ canvas.addEventListener('click',ev=>{const r=canvas.getBoundingClientRect(); mou
   if(u.handwheel_el!==undefined)rows.push(['Handwheel EL',u.handwheel_el+' m']); if(u.platform)rows.push(['Worked from',u.platform+', '+u.above_floor.toFixed(2)+' m above its floor']); if(u.vdim)rows.push(['Height above centreline',fmt(u.vdim.H)+' m']); if(u.bolting)rows.push(['Stud bolts',u.bolting]); if(u.ins>0)rows.push(['Insulation',Math.round(u.ins*1000)+' mm']); if(u.instrument)rows.push(['Instrument',u.instrument]);
   if(u.ep1)rows.push(['From',u.ep1.map(fmt).join(', ')]); if(u.ep2)rows.push(['To',u.ep2.map(fmt).join(', ')]); }
  else if(u.kind==='internal') rows=[['Part',u.part],['Source',u.guess?'illustrative, not from a drawing':u.src]].concat(u.note?[['Note',u.note]]:[]);
- else if(u.kind==='platform') rows=[['Part',u.part],['Platform','removable: bolted, nothing welded to the equipment'],['Floor','EL '+u.p.floor_el.toFixed(2)+', '+u.p.size.map(v=>v.toFixed(2)).join(' x ')+' m'],['Stands on',u.p.on],...u.p.valves.map(v=>['For',(v.item||v.line)+' '+v.type+' '+v.size+'", '+v.above_floor.toFixed(2)+' m above the floor'])];
+ else if(u.kind==='platform') rows=[['Part',u.part],['Platform','removable: bolted'+(p0(u)?', on clips of the vessel':', nothing welded to the equipment')],['Floor','EL '+u.p.floor_el.toFixed(2)+', '+u.p.size.map(v=>v.toFixed(2)).join(' x ')+' m'],['Stands on',u.p.on],...u.p.valves.map(v=>['For',(v.item||v.line)+' '+v.type+' '+v.size+'", '+v.above_floor.toFixed(2)+' m above the floor'])];
  else rows=[['Tag',u.tag],['Name',u.name||''],['Type',u.type||u.kind]].concat(u.size?[['Size',u.size]]:[]);
  info.innerHTML=`<b>${u.kind==='component'?u.tag:u.tag}</b><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`+(u.kind==='component'&&ISO[u.tag]?`<button class="isob" id="openiso">Open isometric</button>`:''); info.style.display='block';
  const oi=document.getElementById('openiso'); if(oi) oi.onclick=()=>showIso(u.tag);

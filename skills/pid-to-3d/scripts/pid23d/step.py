@@ -722,6 +722,10 @@ def model_to_step(model, path, name="piping", equipment=True):
         w.group("SUPPORTS", STEEL)
         for s in model["supports"]:
             p = s["at"]
+            if s.get("shapes"):
+                for q in s["shapes"]:
+                    w.shape(q, s["type"])
+                continue
             from .standards import od_m
             r = od_m(s["size"]) / 2
             w.box([p[0], p[1], p[2] - r - 0.05], (0.25, 0.25, 0.1), name="support shoe")

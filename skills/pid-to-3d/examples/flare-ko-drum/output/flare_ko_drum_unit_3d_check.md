@@ -30,9 +30,15 @@ Layout: 30-DD-01-PL-LAY-0001 rev A
 - 30"-FLG-00916-A12NR-PT: falls continuously towards the drum (no pockets, API 521) - ok; slope the rack run 1:500 towards the drum
 - 26"-FLG-00907-A12NR-PT: falls continuously towards the drum (no pockets, API 521) - ok; slope the rack run 1:500 towards the drum
 
+## Valves that stay up
+
+- 26"-FLG-00907-A12NR-PT 26": locked or car-sealed valve: it stays where the P&ID shows it, beside what it isolates.
+- 30-D-0004-V 3": vent at the high point of the equipment.
+- 2"-LPS-00616-A62NR-E 2": its line runs from above to a nozzle above grade: bringing the valve down would take a loop with a low point.
+
 ## Removable platforms
 
-Every handwheel above the reach from grade gets a platform. All its joints are bolted and nothing is welded to the equipment or the pipes, so it can be taken away for maintenance. Switch: `platforms: false` in the config.
+A handwheel above the reach from grade that could not come down gets a platform. All its joints are bolted, so it can be taken away for maintenance. Beside other equipment it stands on its own posts and nothing is welded to the equipment; on a column or a vertical vessel the shell carries it: the brackets are bolted to clips that the vessel maker welds on. Switch: `platforms: false` in the config.
 
 | Platform | Floor | Size | Stands on | Valve | Handwheel above the floor | Reach |
 |---|---|---|---|---|---|---|

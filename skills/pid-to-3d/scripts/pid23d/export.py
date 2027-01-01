@@ -287,7 +287,7 @@ def write_report(m, outdir, name, mto_tot):
         L.append("| - | - | none | - |")
     L += ["", "## Checks passed and notes", ""]
     L += [f"- {n}" for n in m.notes] or ["- none"]
-    L += _platforms(m)
+    L += _brought_down(m) + _platforms(m)
     L += ["", "## Lines", "", "| Line | Size | Class | Pipe (m) | Elbows | Valves | Equipment ends |",
           "|---|---|---|---|---|---|---|"]
     for r in line_table(m):
@@ -318,6 +318,24 @@ def write_report(m, outdir, name, mto_tot):
     return fn
 
 
+def _brought_down(m):
+    """Report section on the valves that came down along their line, and on those that stay up."""
+    L = ["", "## Valves brought down", "",
+         "| Line | Valve | Was at | Now at | Pipe from the nozzle or end to the valve |", "|---|---|---|---|---|"]
+    for v in m.lowered:
+        L.append(f"| {v['line']} | {v['type']} {S.size_text(v['size'], '')} | EL {v['from_el']:.2f} | EL {v['to_el']:.2f} | {v['pipe']:.1f} m |")
+    L = L + ["", "They are worked from grade now. The pipe up to the valve cannot be shut off at the vessel any more: where the process or the "
+             "site rules ask for a valve at the nozzle, list its line number or tag under `valves_at_nozzle`."] if m.lowered else []
+    stay = {}
+    for c in m.components:
+        if c["type"] == "VALVE" and c.get("platform"):
+            stay.setdefault(c.get("stays") or "its line runs from above to a nozzle above grade: bringing the valve down would take a loop with a low point", []).append(
+                f"{c['tag']} {S.size_text(c['size'], '')}")
+    if stay:
+        L += ["", "## Valves that stay up", ""] + [f"- {', '.join(sorted(set(v)))}: {k}." for k, v in stay.items()]
+    return L
+
+
 def _platforms(m):
     """Report section on the access to the valves above the reach from grade."""
     ps = getattr(m, "platforms", [])
@@ -325,15 +343,21 @@ def _platforms(m):
         return []
     A = S.access
     L = ["", "## Removable platforms", "",
-         "Every handwheel above the reach from grade gets a platform. All its joints are bolted and nothing is welded to the "
-         "equipment or the pipes, so it can be taken away for maintenance. Switch: `platforms: false` in the config.", "",
+         "A handwheel above the reach from grade that could not come down gets a platform. All its joints are bolted, so it can be "
+         "taken away for maintenance. Beside other equipment it stands on its own posts and nothing is welded to the equipment; on a column or "
+         "a vertical vessel the shell carries it: the brackets are bolted to clips that the vessel maker welds on. "
+         "Switch: `platforms: false` in the config.", "",
          "| Platform | Floor | Size | Stands on | Valve | Handwheel above the floor | Reach |", "|---|---|---|---|---|---|---|"]
     for p in ps:
         for k, v in enumerate(p["valves"]):
             head = f"| {p['mark']} | EL {p['floor_el']:.2f} | {p['size'][0]:.2f} x {p['size'][1]:.2f} m | {p['on']} " if not k else "| | | | "
             L.append(head + f"| {v['item'] or v['line']} {v['type']} {S.size_text(v['size'], '')} | {v['above_floor']:.2f} m | "
                      f"{v['reach']:.2f} m |")
+        if not p["valves"]:
+            L.append(f"| {p['mark']} | EL {p['floor_el']:.2f} | {p['size'][0]:.2f} x {p['size'][1]:.2f} m | {p['on']} | {p['use']} | | |")
     L.append("")
+    if any(p["posts"] == "ring" for p in ps):
+        L.append("- Loads of the platforms and ladders on the shell and its clips go to the vessel maker.")
     for p in ps:
         if p["open_edge"] > 0.1:
             L.append(f"- {p['mark']}: {p['open_edge']:.1f} m of its edge has no top rail because the handwheel, a pipe or the equipment "
@@ -341,14 +365,15 @@ def _platforms(m):
         if p["posts"] == "posts" and p["floor_el"] > 5:
             L.append(f"- {p['mark']}: {p['floor_el']:.1f} m high on a small base: tie its posts to a structure or foundation beside it, "
                      "the structural engineer decides.")
-        if p["floor_el"] > A("ladder_fall_arrest"):
+        if p.get("flight", p["floor_el"]) > A("ladder_fall_arrest"):
             L.append(f"- {p['mark']}: the ladder is over {A('ladder_fall_arrest')} m: fall arrest or a ladder safety system is needed "
                      "(OSHA 1910.28(b)(9)).")
-        if p["floor_el"] > A("ladder_landing"):
+        if p.get("flight", p["floor_el"]) > A("ladder_landing"):
             L.append(f"- {p['mark']}: the ladder is over {A('ladder_landing'):g} m: add an intermediate landing (ABS 4/3.5), not drawn.")
     used = ("level_stem", "level_stem_2", "upright_stem", "upright_stem_2", "large_wheel", "wheel_clear", "reach", "reach_both", "headroom",
             "passage", "platform_width", "platform_length", "rail", "midrail", "toeboard", "rail_posts", "rung", "ladder_width",
-            "ladder_back", "ladder_side", "ladder_front", "ladder_top", "ladder_flare", "gate", "load", "gap", "floor_depth", "post_span", "overhang")
+            "ladder_back", "ladder_side", "ladder_front", "ladder_top", "ladder_flare", "gate", "load", "gap", "floor_depth") + (("post_span", "overhang") if any(p["posts"] != "ring" for p in ps) else ()) + (
+                ("ladder_landing", "cage_from", "cage_start", "cage_hoops", "cage_size", "bracket_span") if any(p["posts"] == "ring" for p in ps) else ())
     L += ["- Steel sections and posts are assumed; a structural engineer designs them and the anchors.", "",
           "| Rule | Value (m; load in kN/m2) | Source |", "|---|---|---|"]
     for k in used:

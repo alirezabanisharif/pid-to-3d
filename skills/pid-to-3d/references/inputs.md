@@ -227,15 +227,17 @@ the valve, can be given too. They
 are used for the 3D page, the STEP file and the checks of handwheels. Without them the heights are assumed. The face to
 face length is always that of the standard.
 
-## Platforms and spools (config `platforms`, `spools`)
+## Valve positions, platforms and spools (config `valves_low`, `valves_at_nozzle`, `platforms`, `spools`)
 
 ```yaml
+valves_low: false               # leave every valve where the P&ID order puts it, next to the nozzle
+valves_at_nozzle: ['4"-P-100-A1-N', HV-101]   # these stay at the nozzle: line numbers or valve tags
 platforms: false                # no platforms; the handwheels out of reach are then findings in the report
 platforms: {normal_only: true}  # none for valves that are seldom used: locked, car-sealed, vents, drains
 spools: {"12": 0.3}             # 0.3 m of pipe between the nozzle of P&ID node 12 and its valve
 ```
 
-Without `platforms` every valve worked by hand whose handwheel is above 2.0 m gets a removable platform, see
+Without these keys a valve out of reach comes down along its line where the line comes down; the report lists each one. Every other valve worked by hand whose handwheel is above 2.0 m gets a removable platform, see
 [standards-and-rules.md](standards-and-rules.md#access-to-valves). Their parts are in `platforms` of the model JSON, in the STEP
 file as one part per platform and material, and in the take-off under the category Platform. The tool adds a spool by itself when a
 valve on a nozzle would run into the equipment.

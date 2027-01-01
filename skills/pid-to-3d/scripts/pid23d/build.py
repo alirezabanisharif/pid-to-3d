@@ -47,6 +47,7 @@ class Model3D:
             S.set_classes(src)
         self.issues = Issue()
         self.notes = []
+        self._drop, self.lowered = {}, []          # valves placed further along their line, nearer to grade
         if self.cfg.get("vendor_pumps") or self.cfg.get("vendor_equipment"):
             pid_model, routing_input = vendor.apply(pid_model, routing_input, self.cfg.get("vendor_pumps") or {},
                                                     self.issues, self.notes)
@@ -857,7 +858,7 @@ class Model3D:
     def _stub_network(self, p):
         t = p["terms"][0]
         L = max(0.3, self.zone_length(p["items"], p["cls"]) + 0.05)
-        pts = [tuple(t["F"]), tuple(t["F"] + t["d"] * L)]
+        pts = self._low_drain(p, t, L) or [tuple(t["F"]), tuple(t["F"] + t["d"] * L)]
         t["stub"] = L
         role = "vent" if (t["node"].get("nkind") == "vent" or t["d"][2] > 0.5) else "drain"
         for it in p["items"]:
@@ -866,6 +867,116 @@ class Model3D:
             p["tag"] = f'{t["owner"]}-{t["lnoz"]["id"]}'
         self.legs.append({"pts": pts, "start": t, "end": None, "net": p, "tees": [], "parent": None,
                           "open_end": p["end"]})
+
+    def _low_drain(self, p, t, L):
+        """Points of a drain below a vessel that brings its valve down to where it is worked from grade, or None.
+
+        Below a vessel on a skirt the line leaves the skirt first: no valve stands inside it."""
+        first = next((i for i in p["items"] if i["kind"] == "valve"), None)
+        F, low = t["F"], S.RULES["valve_el"]
+        if first is None or self.cfg.get("valves_low") is False:
+            return None
+        e = self.eq.get(t["owner"], {})
+        level = abs(t["d"][2]) < 0.1 and on_axis(t["d"]) and t["node"].get("nkind") == "drain"
+        if level and 0 < F[2] - S.RULES["handwheel_max_el"] < 2.0 and not e.get("on_structure"):       # out, and down beside it
+            out = np.round(F + t["d"] * (S.flange(t["size"], p["cls"])["y"] + S.elbow_a(t["size"]) + 0.05), 3)
+            s = float(np.linalg.norm(out - F) + F[2] - low - L / 2)
+            self._drop[first["id"]] = s
+            self._moved(p["tag"] or f'{t["owner"]}-{t["lnoz"]["id"]}', first, F[2], low, s, "drain")
+            return [tuple(F), tuple(out), (out[0], out[1], round(float(low - L / 2), 3))]
+        if t["d"][2] > -0.9:
+            return None
+        skirt = e.get("type") in VERTICAL and not e.get("frame") and not e.get("vendor") and e["type"] != "tank"
+        drop = F[2] - low - L / 2
+        if not skirt:
+            if not 0.3 < F[2] - S.RULES["handwheel_max_el"] or drop > 2.5 or e.get("on_structure"):
+                return None
+            self._drop[first["id"]] = drop
+            self._moved(p["tag"] or f'{t["owner"]}-{t["lnoz"]["id"]}', first, F[2] - L / 2, low, drop, "drain")
+            return [tuple(F), tuple(F - vec([0, 0, drop + L]))]
+        x0, y0, x1, y1 = Router.bbox(e["footprint"])
+        c, r, R = vec([(x0 + x1) / 2, (y0 + y1) / 2, 0]), (x1 - x0) / 2, self.router
+        A = S.elbow_a(t["size"])
+        z = F[2] - max(0.3, S.flange(t["size"], p["cls"])["y"] + A + 0.05)
+        if z - A < low + L / 2:
+            return None
+        best = None
+        for d in (vec([1, 0, 0]), vec([-1, 0, 0]), vec([0, 1, 0]), vec([0, -1, 0])):
+            ax = 0 if d[0] else 1
+            off = F[1 - ax] - c[1 - ax]
+            out = c[ax] + d[ax] * (math.sqrt(max(r * r - off * off, 0)) + 0.35 + S.flange(t["size"], p["cls"])["od"] / 2)
+            a, b = vec([F[0], F[1], z]), vec([F[0], F[1], z])
+            b[ax] = out
+            g = vec([b[0], b[1], low - L / 2])
+            way = [(a + (b - a) * q) for q in np.linspace(0, 1, 30)] + [b + (g - b) * q for q in np.linspace(0, 1, 15)]
+            hit = 0
+            for q in way:
+                n = tuple(int(np.argmin(np.abs(arr - v))) for arr, v in zip((R.xs, R.ys, R.zs), q))
+                hit += R.pipe[n] >= 0 or (R.solid[n] and R.owner[n] not in (R.eq_index.get(t["owner"]),))
+            # room for whoever works it, outside
+            score = (hit, abs(out - F[ax]))
+            if best is None or score < best[0]:
+                best = (score, a, b, g)
+        if best[0][0]:
+            return None
+        _, a, b, g = best
+        s = float(F[2] - a[2] + np.abs(b - a).sum() + b[2] - low - L / 2)
+        self._drop[first["id"]] = s
+        self._moved(p["tag"] or f'{t["owner"]}-{t["lnoz"]["id"]}', first, F[2] - L / 2, low, s, "drain")
+        pts = [tuple(np.round(q, 3)) for q in (F, a, b, g)]
+        R.occupy(pts, S.od_m(t["size"]), p["idx"] if "idx" in p else 9000 + len(self.legs))
+        return pts
+
+    def _moved(self, tag, it, z0, z1, s, why=""):
+        self.lowered.append({"line": tag, "size": max(it["size_before"], it["size_after"]), "type": it["node"].get("vtype") or "gate",
+                             "from_el": round(float(z0), 2), "to_el": round(float(z1), 2), "pipe": round(float(s), 1), "why": why})
+
+    def _bring_down(self, leg, segs, s_cum, blocks, items, sign, cls, at_nozzle, term, placed, end, other):
+        """Valves out of reach come down along their own line to where they are worked from grade, in P&ID order and before
+        the first branch. What belongs at the equipment stays there: see keep_up."""
+        if leg["net"]["kind"] != "routed" or self.cfg.get("valves_low") is False:
+            return placed, end
+        net, Ltot = leg["net"].get("net"), s_cum[-1]
+        tees = [b for b in blocks if b[2] == "tee"]
+        limit = min([(b0 if sign > 0 else Ltot - b1) for b0, b1, *_ in tees] + [Ltot - 0.05])
+        depth = 0
+        for it in items:
+            depth += {"bp_open": 1, "bp_close": -1}.get(it["kind"], 0)
+            if it["kind"] != "valve" or depth or self._keep_up(it, leg) or (leg.get("low") and it["id"] in leg["low"]["ids"]):
+                continue
+            pl = next(p for p in placed if p["id"] == it["id"])
+            at = lambda q: vec(self._pt(segs, s_cum, (q["s0"] + q["s1"]) / 2))
+            z0 = at(pl)[2]
+            if z0 <= S.RULES["handwheel_max_el"]:
+                continue
+            n, notes = len(self.issues), len(self.notes)
+            for c in np.arange(pl["e0"], limit, 0.1):
+                mid = vec(self._pt(segs, s_cum, c + 0.2 if sign > 0 else Ltot - c - 0.2))[2]
+                if mid > S.RULES["valve_el"] + 0.5:
+                    continue
+                self._drop[it["id"]] = float(c)
+                got, e1 = self._pack(items, segs, s_cum, blocks, 0.0, sign, cls, at_nozzle, leg, term)
+                new = next(p for p in got if p["id"] == it["id"])
+                z1 = at(new)[2]
+                clash = any(p["s0"] < q["s1"] - 1e-6 and q["s0"] < p["s1"] - 1e-6 for p in got for q in other)
+                if len(self.issues) == n and e1 <= limit + 1e-6 and not clash and 0.5 <= z1 <= S.RULES["valve_el"] + 0.25:
+                    self._moved(pl.get("tag_after") or leg["net"]["tag"], it, z0, z1, new["e0"])
+                    placed, end = got, e1
+                    break
+                del self._drop[it["id"]], self.issues[n:], self.notes[notes:]
+        return placed, end
+
+    def _keep_up(self, it, leg):
+        """Why a valve stays where it is, near the equipment, or None."""
+        node = it["node"]
+        if it.get("tag_after") in (self.cfg.get("valves_at_nozzle") or ()) or node.get("tag") in (self.cfg.get("valves_at_nozzle") or ()):
+            return "config"
+        t, e = leg["start"], leg["end"] or {}
+        if any((x.get("lnoz") or {}).get("relief") or (x.get("node") or {}).get("nkind") == "psv" for x in (t, e)):
+            return "relief"
+        if node.get("role") == "vent":
+            return "vent"
+        return "locked" if (node.get("vpos") or "") in ("LO", "LC", "CSO", "CSC") else None
 
     def _underground(self, p):
         t = p["terms"][0]
@@ -928,6 +1039,10 @@ class Model3D:
         if leg["end"] is not None and items_b:
             placed_b, end_b = self._pack(items_b, segs, s_cum, blocks, 0.0, -1, cls,
                                          leg["end"]["kind"] == "nozzle", leg, leg["end"])
+        placed_a, end_a = self._bring_down(leg, segs, s_cum, blocks, items_a, +1, cls, t["kind"] == "nozzle", t, placed_a, end_a, placed_b)
+        if placed_b:
+            placed_b, end_b = self._bring_down(leg, segs, s_cum, blocks, items_b, -1, cls, leg["end"]["kind"] == "nozzle", leg["end"],
+                                               placed_b, end_b, placed_a)
         placed_m = self._middle(leg, segs, s_cum, blocks, placed_a + placed_b, cls)
         leg["placed"] = placed_a + placed_m + placed_b
         leg["s_cum"] = s_cum
@@ -1186,6 +1301,8 @@ class Model3D:
                 s = [self._s_of([sg[0] for sg in segs] + [segs[-1][1]], s_cum, low[k]) for k in ("a", "b")]
                 cursor = max(cursor, (s[0] if sign > 0 else Ltot - s[1]) + low["A"])
                 low = None
+            if it["id"] in self._drop:
+                cursor = max(cursor, self._drop[it["id"]])
             k = it["kind"]
             s_big = max(it["size_before"], it["size_after"])
             if k == "bp_open":
@@ -1562,6 +1679,8 @@ class Model3D:
                     continue
                 a, b = vec(c["ep1"]), vec(c["ep2"])
                 L = np.linalg.norm(b - a)
+                if L > 2.0 and abs(b[2] - a[2]) > L - 1e-6:
+                    self._guides(c, max(a, b, key=lambda q: q[2]), L)
                 if L < 0.5 or abs(b[2] - a[2]) > 1e-6:
                     continue
                 u = (b - a) / L
@@ -1598,6 +1717,10 @@ class Model3D:
                         continue
                     p = a + u * min(L, max(0.0, k * L / n))
                     if 0.2 < np.linalg.norm(p - a) < L - 0.2 or n == 1:
+                        arm = self._arm(c, a, u, L, float(np.linalg.norm(p - a)), sp)
+                        if arm:
+                            self.supports.append(arm)
+                            continue
                         q = self._post_place(a, u, L, float(np.linalg.norm(p - a)), c)
                         if q is None:
                             self.issues.add("WARN", c["tag"], f"no room for a support post under the pipe near "
@@ -1614,8 +1737,69 @@ class Model3D:
         self.supports.sort(key=lambda s: (order.get(s["tag"], 1e9), s["at"]))
         for i, s in enumerate(self.supports, 1):
             s["mark"] = f"PS-{i:03d}"
-            if "rack" not in s["type"]:
+            if "rack" not in s["type"] and not s.get("on"):
                 s["post"] = round(max(0.0, s["at"][2] - S.od_m(s["size"]) / 2), 2)
+
+    def _carrier(self, p, kind="shoe", reach=S.RULES["shell_support"]):
+        """The vertical vessel whose shell can carry a pipe at p: (equipment, centre, radius, gap) or None."""
+        for e in self.ri["equipment"]:
+            if e["type"] not in VERTICAL or e["type"] == "tank" or p[2] < S.RULES["shell_support_from"] \
+                    or not e.get("bottom_el", e["base_el"]) + 0.3 < p[2] < e["top_el"] + 1.2:
+                continue
+            x0, y0, x1, y1 = Router.bbox(e["footprint"])
+            c, r = vec([(x0 + x1) / 2, (y0 + y1) / 2, 0]), (x1 - x0) / 2
+            if kind == "guide" and p[2] > e["top_el"] - r / 2 - 0.1:
+                continue
+            g = math.hypot(*(p - c)[:2]) - r
+            if 0.02 < g <= reach:
+                return e, c, r, g
+        return None
+
+    def _bracket(self, c, p, near, kind):
+        """Support at p on a bracket bolted to clips of the vessel; kind: shoe or guide."""
+        from .platforms import _bar, _box
+        e, m, r, g = near
+        n = vec([p[0] - m[0], p[1] - m[1], 0])
+        n /= np.linalg.norm(n)
+        R = S.od_m(c["size"]) / 2
+        zs = p[2] if kind == "guide" else min(p[2] - R - 0.1, e["top_el"] - r / 2 - 0.1)
+        root = vec([m[0], m[1], zs]) + n * (r + 0.01)
+        tip = vec([p[0], p[1], zs])
+        L = float(np.linalg.norm(tip - root))
+        sh = [_box([root[0] - .06, root[1] - .06, zs - 0.1], [root[0] + .06, root[1] + .06, zs + 0.1], "steel")]
+        if kind == "guide":
+            if L - R > 0.03:
+                sh.append(_bar(root, root + n * (L - R), 0.03, "steel"))
+            sh.append({"k": "ring", "c": r3(tip), "u": [0.0, 0.0, 1.0], "R": round(R + 0.012, 4), "r": 0.012, "m": "steel"})
+        else:
+            sh.append(_bar(root, tip + n * 0.1, 0.04, "steel"))
+            foot = max(zs - max(0.35, L * 0.8), e.get("bottom_el", e["base_el"]) + 0.1)
+            if L > 0.3 and foot < zs - 0.2:
+                sh.append(_bar([*(root + n * 0.01)[:2], foot], [*(root + n * L * 0.85)[:2], zs - 0.04], 0.03, "steel"))
+            if p[2] - R - zs > 0.02:
+                sh.append(_bar(tip, [p[0], p[1], p[2] - R], 0.04, "steel"))
+        word = "pipe guide" if kind == "guide" else "pipe support"
+        return {"at": r3(p), "type": f"{word} (bracket on {e['tag']})", "tag": c["tag"], "size": c["size"], "on": e["tag"],
+                "shapes": sh, "arm": [r3(root), r3(tip)]}
+
+    def _arm(self, c, a, u, L, s, span):
+        """A support on the shell of a tall vessel near s on a level pipe, instead of a post of that height."""
+        for d in np.arange(0, span / 2, 0.1):
+            for q in (s - d, s + d):
+                if 0.05 <= q <= L - 0.05:
+                    near = self._carrier(a + u * q)
+                    if near:
+                        return self._bracket(c, a + u * q, near, "shoe")
+        return None
+
+    def _guides(self, c, top, L):
+        """A riser beside a tall vessel: a resting support near its top and guides below it."""
+        n = max(1, math.ceil(L / S.RULES["riser_guides"]))
+        for k in range(n):
+            p = top - vec([0, 0, min(0.4, L / 4) + (L - min(0.4, L / 4)) * k / n])
+            near = self._carrier(p, "guide")
+            if near:
+                self.supports.append(self._bracket(c, p, near, "guide"))
 
     def _post_place(self, a, u, L, s, pipe):
         """Point of the pipe nearest to s whose post to grade misses equipment and lower lines."""
@@ -1654,10 +1838,37 @@ class Model3D:
         for node, L in self.spools.items():
             self.notes.append(f"{node}: {L:.2f} m of pipe between the nozzle and its valve, so that the valve and its operator stand "
                               "clear of the equipment")
+        self._say_why()
         platforms.add(self, free)
         run_checks(self)
         for e in self.ri["equipment"]:
             del e["_solids"]
+
+    STAYS = {
+        "relief": "block valve of a relief valve: it stays at the relief valve, and that at the top of the vessel, so that the inlet line is "
+                  "short (at most 3 % of the set pressure lost) and drains back into the vessel (API 520 Part II)",
+        "vent": "vent at the high point of the equipment",
+        "locked": "locked or car-sealed valve: it stays where the P&ID shows it, beside what it isolates",
+        "config": "kept at the nozzle by `valves_at_nozzle`"}
+
+    def _say_why(self):
+        """Mark the valves that stay near the equipment with the reason."""
+        for leg in self.legs:
+            for pl in leg.get("placed") or []:
+                if pl["kind"] != "valve":
+                    continue
+                why = self._keep_up(pl, leg) if leg["net"]["kind"] == "routed" else "vent" if pl["node"].get("role") == "vent" else None
+                if leg["net"]["kind"] != "routed" and any(p["kind"] == "psv" for p in leg["placed"]):
+                    why = "relief"
+                if not why:
+                    continue
+                mid = (pl["s0"] + pl["s1"]) / 2
+                pts = [vec(p) for p in leg["pts"]]
+                segs = [(p, q, unit(q - p), float(np.linalg.norm(q - p))) for p, q in zip(pts, pts[1:])]
+                at = vec(self._pt(segs, leg["s_cum"], mid))
+                for c in leg["comps"]:
+                    if c["type"] == "VALVE" and c.get("ep2") is not None and math.dist((vec(c["ep1"]) + vec(c["ep2"])) / 2, at) < 0.15:
+                        c["stays"] = self.STAYS[why]
 
     def _stems(self):
         """Turn the stem of every valve (or the outlet of a relief valve) to where there is room for it.

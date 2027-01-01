@@ -59,10 +59,19 @@ beside it. No handwheel or valve body may enter a vessel, its own one included.*
 
 ![The same view without the platform](docs/3d-platform-removed.png)
 
-*The platform is removable: every joint is bolted, and nothing is welded to the vessel or the pipes. Here it is taken away with
+*The platform is removable: every joint is bolted, and nothing is welded to this drum or its pipes. Here it is taken away with
 the button **Platforms**. It is in the STEP file and in the material take-off too; `platforms: false` leaves it out.*
 
-Heights, reach, rails and ladders follow OSHA 29 CFR 1910 subpart D and the ABS Guide for Ergonomic Notations. Each value is
+On a column the platforms hang on the shell, as segments of a ring:
+
+![The top of a column: a ring segment on brackets, and the next landing in front of the manway](docs/3d-column-platform.png)
+
+*A valve comes down along its line where that line comes down anyway, so that it is worked from grade. Here three valves
+have to stay at the top: two block the relief valve, one is the vent. Their platform is carried by the column, on brackets
+bolted to clips. The climb is cut into flights with a cage and a landing at most every 6 m; one landing serves the manway.
+The pipes beside the column are held by its shell, not by tall posts.*
+
+Heights, reach, rails and ladders follow OSHA 29 CFR 1910 subpart D, EN ISO 14122-4 (cages) and the ABS Guide for Ergonomic Notations. Each value is
 listed with its source, and our own assumptions are marked, in
 [standards-and-rules.md](skills/pid-to-3d/references/standards-and-rules.md#access-to-valves).
 
