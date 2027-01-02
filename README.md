@@ -6,6 +6,10 @@ strainers, drains, vents and instrument connections the P&ID shows, in P&ID orde
 dimensions. The model is checked against piping layout rules and written out as one PCF per line
 (the input of isometric software), a material take-off and an interactive 3D page.
 
+**Watch the video:** [From P&ID to 3D piping model on YouTube](https://youtu.be/i0kDU5b-IQk)
+
+[![Video: from P&ID to 3D piping model](docs/video.jpg)](https://youtu.be/i0kDU5b-IQk)
+
 It is the third step of an open chain of Claude plugins:
 
 | step | plugin | input | output |
