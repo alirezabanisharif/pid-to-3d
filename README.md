@@ -106,7 +106,9 @@ handwheels and a check valve.*
 
 ![Control valve with block valves, bypass and drain](docs/3d-control-station.png)
 
-*A control valve as the P&ID shows it: block valves on both sides, a drain, and a bypass with its own valve.*
+*A control valve as the P&ID shows it: block valves on both sides, a drain, and a bypass with its own valve. The steam goes
+straight into the exchanger behind it. Pipes stay 100 mm clear of the vessel and its saddles, and the saddles clear of the
+nozzles. The report lists what comes nearer, and every loop that is not needed.*
 
 ### A unit without a plot plan
 

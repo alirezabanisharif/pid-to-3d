@@ -28,6 +28,8 @@ RULES = {
     "clear_pipe": 0.025,          # m clear between pipe / flange / insulation of adjacent lines
                                   #   (Bausbacher & Hunt, pipe rack spacing)
     "bop_min": 0.3,               # m minimum bottom of pipe above grade (sleeper / grade piping)
+    "clear_vessel": 0.1,          # m clear between a pipe (with its insulation) and a vessel, its saddles or piers that it
+                                  #   runs beside: room for insulation, paint and a hand (piping layout practice)
     "valve_el": 1.25,             # m above grade, middle of a valve brought down along its line: a level stem is then
                                   #   inside the 1067 to 1753 mm of ABS figure 30
     "shell_support": 1.5,         # m from the shell of a vertical vessel within which it carries a pipe (assumed)

@@ -4,7 +4,7 @@ import math
 import numpy as np
 
 from . import standards as S
-from .envelope import deepest, operator, points, wheel_points
+from .envelope import LYING, VERTICAL, deepest, operator, points, wheel_points
 from .router import NEAR, Router, round_footprint
 from .shapes import stem_axis, valve_size
 
@@ -195,6 +195,9 @@ def run_checks(m):
             if d > -S.access("wheel_clear") + 0.002:
                 iss.add("WARN", c.get("item_tag") or c["tag"], f"the handwheel of the {name} is {-d * 1000:.0f} mm from {tag} at "
                         f"{_at(c)}, 75 mm needed for the hand", "ABS Ergonomic Notations 4/10.3.5")
+    _beside_vessels(m, [e for e in eqs if e["type"] in LYING + VERTICAL])
+    _loops(m)
+    _posts(m, pipes)
     # ---------------------------------------------------------------- equipment clearance
     for c in pipes:
         a, b = _v(c["ep1"]), _v(c["ep2"])
@@ -259,8 +262,8 @@ def run_checks(m):
             n = max(1, int(np.linalg.norm(q - p) / 0.1))
             for s in (np.arange(n) + 0.5) / n:
                 x = p + (q - p) * s
-                if low and seg_dist(x, x, low["a"], low["b"]) < 0.05:
-                    continue                            # the control-valve station belongs at grade
+                if low and seg_dist(x, x, low["a"], low["b"]) < NEAR + 0.05:
+                    continue                            # the control-valve station belongs at grade, nobody walks beside it
                 if any(x0 - NEAR <= x[0] <= x1 + NEAR and y0 - NEAR <= x[1] <= y1 + NEAR for x0, y0, x1, y1 in eqs):
                     continue
                 runs += float(np.linalg.norm(q - p)) / n
@@ -313,6 +316,85 @@ def run_checks(m):
             else:
                 m.notes.append(f"{tag}: falls continuously towards the drum (no pockets, "
                                "API 521) - ok; slope the rack run 1:500 towards the drum")
+
+
+def _beside_vessels(m, eqs):
+    """Pipes too near a vessel or its saddles, the vessel they serve included. The straight pipe on a nozzle has to be near."""
+    for leg in m.legs:
+        pts = [_v(p) for p in leg["pts"]]
+        ends = [(pts[0], pts[1])] + ([(pts[-1], pts[-2])] if (leg["end"] or {}).get("kind") == "nozzle" else [])
+        found = set()
+        for c in leg.get("comps", []):
+            if c.get("ep2") is None or c["type"] not in ("PIPE", "ELBOW", "FLANGE", "REDUCER", "TEE") or c.get("small"):
+                continue
+            a, b = _v(c["ep1"]), _v(c["ep2"])
+            on_nozzle = any(max(seg_dist(a, a, p, q), seg_dist(b, b, p, q)) < 0.01 for p, q in ends)
+            tag = c.get("tag") or ""
+            ins = S.insulation_m(tag.split("-")[-1]) if tag.count("-") >= 4 and c["type"] != "FLANGE" else 0.0
+            P = points(c)
+            for e in eqs:
+                for s in e["_solids"]:
+                    if on_nozzle and not (s[0] == "box" and e.get("saddles")):
+                        continue
+                    gap = -deepest(P, [{"tag": "", "_solids": [s]}])[0] - ins
+                    if -0.01 < gap + 1e-9 and gap < R["clear_vessel"] - 0.005 and (e["tag"], s[0]) not in found:
+                        found.add((e["tag"], s[0]))
+                        what = f"a saddle of {e['tag']}" if s[0] == "box" else e["tag"]
+                        iss = f"the {c['type'].lower()} {c['size']:g}\" passes {max(gap, 0) * 1000:.0f} mm from {what} at {_at(c)}, " \
+                              f"{R['clear_vessel'] * 1000:.0f} mm needed"
+                        m.issues.add("WARN", tag, iss, "piping layout practice")
+
+
+def _loops(m):
+    """A pipe that goes up and soon down again (or out and back) though nothing stands in the straight way."""
+    eqs = [e for e in m.ri["equipment"] if e["type"] not in ("rack", "road")]
+    for leg in m.legs:
+        pts, own = [_v(p) for p in leg["pts"]], {id(c) for c in leg.get("comps", [])}
+        last = len(pts) - 2 if (leg["end"] or {}).get("kind") == "nozzle" else len(pts) - 1
+        for i in range(1, last - 2):
+            p0, p1, p2, p3 = pts[i:i + 4]
+            a, b, c = p1 - p0, p2 - p1, p3 - p2
+            if a @ c > -1e-6 or np.linalg.norm(b) > 3.0 or np.linalg.norm(np.cross(a, c)) > 1e-6:
+                continue
+            k = min(np.linalg.norm(a), np.linalg.norm(c))
+            low = leg.get("low")                        # down to a control-valve station, which is worked from grade
+            if low and seg_dist(p1, p2, low["a"], low["a"]) < 0.05 and p1[2] - a[2] / np.linalg.norm(a) * k > 1.3:
+                continue
+            u, r = a / np.linalg.norm(a), _radius({"type": "PIPE", "size": leg["net"]["size"], "tag": leg["net"]["tag"]})
+            x, y = p1 - u * k, p2 - u * k               # the straight way
+            way = _ring_line(x, y, r)
+            if deepest(way, eqs)[0] > -R["clear_vessel"] + 0.01:
+                continue
+            if any(o.get("ep2") is not None and id(o) not in own and o["type"] != "GASKET"
+                   and seg_dist(x, y, _v(o["ep1"]), _v(o["ep2"])) < r + _radius(o) + R["clear_pipe"] for o in m.components):
+                continue
+            m.issues.add("WARN", leg["start"].get("end_tag") or leg["net"]["tag"], f"needless loop near E {p1[0]:.1f} N {p1[1]:.1f} EL {p1[2]:.1f}: the "
+                         f"pipe goes {k:.2f} m {'up' if u[2] > 0.5 else 'down' if u[2] < -0.5 else 'aside'} and back, and nothing stands in the "
+                         "straight way", "piping layout practice: fewest bends, no pockets")
+
+
+def _ring_line(a, b, r):
+    n = max(2, int(np.linalg.norm(b - a) / 0.1) + 1)
+    return np.concatenate([a + (b - a) * t + r * np.vstack([np.eye(3), -np.eye(3)]) for t in np.linspace(0, 1, n)])
+
+
+def _posts(m, pipes):
+    """Posts of the supports that run into a pipe, flange or valve, or into equipment."""
+    eqs = [e for e in m.ri["equipment"] if e["type"] not in ("rack", "road")]
+    for s in m.supports:
+        if not s.get("post"):
+            continue
+        x, y, z = s["at"]
+        lo, hi = _v([x - 0.1, y - 0.1, 0]), _v([x + 0.1, y + 0.1, s["post"] - 0.02])
+        hit = next((c for c in pipes if not (c["type"] == "PIPE" and c["tag"] == s["tag"] and seg_dist(_v(s["at"]), _v(s["at"]), _v(c["ep1"]),
+                    _v(c["ep2"])) < 0.02) and deepest(points(c), [{"tag": "", "_solids": [("box", lo, hi)]}])[0] > 0.005), None)
+        if hit:
+            m.issues.add("ERROR", s["tag"], f"the post of support {s.get('mark')} runs into the {hit['type'].lower()} {hit['size']:g}\" of {hit['tag']} at "
+                         f"{_at(hit)}", "clash, drawn bodies")
+        g = np.array([[i, j, k] for i in (x - .1, x, x + .1) for j in (y - .1, y, y + .1) for k in np.linspace(0.05, s["post"], 30)])
+        d, tag = deepest(g, eqs)
+        if d > 0.005:
+            m.issues.add("ERROR", s["tag"], f"the post of support {s.get('mark')} stands in {tag}", "clash, drawn bodies")
 
 
 def _at(c):

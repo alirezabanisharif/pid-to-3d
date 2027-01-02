@@ -230,7 +230,7 @@ for(const e of D.equipment){
   else o.add(cyl(a,b,r,r,vesselM,40));
   if(!e.inside) for(const [p,sgn] of [[a,-1],[b,1]]){const hd=new THREE.Mesh(new THREE.SphereGeometry(r,32,16,0,Math.PI*2,0,Math.PI/2),vesselM);
    hd.scale.set(1,0.5,1); hd.position.set(...p); hd.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(along?sgn:0,along?0:sgn,0)); hd.castShadow=true; o.add(hd);}
-  if(!e.frame) for(const f of [-0.3,0.3]){const sx=along?cx+f*L:cx, sy=along?cy:cy+f*L; o.add(box([sx,sy,(z0)/2],along?[0.3,Dm*0.8,Math.max(z0,0.05)]:[Dm*0.8,0.3,Math.max(z0,0.05)],steel));}
+  for(const p of e.saddles||[]) o.add(box(p.c,p.size,steel));
  } else if(['vertical_vessel','column','tank','scrubber','silo','stack'].includes(e.type)){
   const r=Math.min(lx,ly)/2;
   if(e.inside) eqGroup.add(inside(e,e.inside.parts,e.inside.axis,e.inside.note,true,{steel,vessel:vesselM})); else o.add(cyl([cx,cy,z0],[cx,cy,z1],r,r,vesselM,40));

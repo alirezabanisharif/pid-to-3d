@@ -665,10 +665,8 @@ def add_equipment(w, e):
         w.cylinder(a, b, r, e["tag"] + " shell")
         w.cone(_add(a, u, -D * 0.25), a, r * 0.55, r, e["tag"] + " head")
         w.cone(b, _add(b, u, D * 0.25), r, r * 0.55, e["tag"] + " head")
-        if z0 > 0.05 and not e.get("frame"):
-            for f in (-0.3, 0.3):
-                p = _add([cx, cy, z0 / 2], u, f * L)
-                w.box(p, (0.3, D * 0.8, z0) if along else (D * 0.8, 0.3, z0), name=e["tag"] + " saddle")
+        for p in e.get("saddles", []):
+            w.box(p["c"], p["size"], name=e["tag"] + " saddle")
         return
     if t in ("vertical_vessel", "column", "tank", "scrubber", "silo", "stack"):
         r = min(lx, ly) / 2

@@ -60,7 +60,7 @@ class Router:
         self.soft = np.full(shape, -1, np.int16)
         self.lane = np.zeros(shape, np.int8)
         self.pipe = np.full(shape, -1, np.int16)
-        self.body = np.zeros(shape, bool)           # inside a vessel: closed to its own lines too
+        self.gap = np.full(shape, 9.0, np.float32)  # m from the nearest vessel or its saddles, for its own lines too
         self.eq_index = {e["tag"]: k for k, e in enumerate(eqs)}
         self.racks = [e for e in eqs if e["type"] == "rack"]
         self._build()
@@ -158,11 +158,12 @@ class Router:
             if e["type"] not in LYING + VERTICAL:
                 continue
             x0, y0, x1, y1 = self.bbox(e["footprint"])
-            sl = self._box(x0 - 0.1, y0 - 0.1, x1 + 0.1, y1 + 0.1, e.get("base_el", 0.0) - 0.1, e["top_el"] + 0.1)
+            z = 0.0 if e.get("saddles") else e.get("base_el", 0.0) - 0.6
+            sl = self._box(x0 - 0.6, y0 - 0.6, x1 + 0.6, y1 + 0.6, z, e["top_el"] + 0.6)
             P = np.stack(np.meshgrid(self.xs[sl[0]], self.ys[sl[1]], self.zs[sl[2]], indexing="ij"), axis=-1)
             for s in solids(e):
                 if P.size:
-                    self.body[sl] |= depth(P.reshape(-1, 3), s).reshape(P.shape[:3]) > -0.06
+                    self.gap[sl] = np.minimum(self.gap[sl], -depth(P.reshape(-1, 3), s).reshape(P.shape[:3]))
         from .structure import steel
         for _, lo, hi in steel(self.ri):
             sl = self._box(lo[0] - 0.2, lo[1] - 0.2, hi[0] + 0.2, hi[1] + 0.2, max(0.0, lo[2] - 0.2), hi[2] + 0.2)
@@ -196,24 +197,25 @@ class Router:
             self.lane[sl] = 1 if along_x else 2
 
     # ------------------------------------------------------------ search
-    def passable(self, n, owners, near_pts):
+    def passable(self, n, owners, near_pts, clear=0.06):
         i, j, k = n
         if self.pipe[i, j, k] >= 0:
             if not near_pts or min(_man(self.xyz(n), p) for p in near_pts) > 0.6:
                 return False
         if not self.solid[i, j, k]:
             return True
-        if self.owner[i, j, k] in owners and not self.body[i, j, k]:
-            return bool(near_pts) and min(_man(self.xyz(n), p) for p in near_pts) <= 3.0
+        if self.owner[i, j, k] in owners:
+            d = min((_man(self.xyz(n), p) for p in near_pts), default=9.0)
+            return d <= 3.0 and self.gap[i, j, k] >= (clear if d > 0.01 else 0.06)
         return False
 
     def search(self, start, d0, goals, owners, near_pts, max_pops=900000, min_leg=0.0, min_end=0.0, low=0.0,
-               walk=0.0, rise=0):
+               walk=0.0, rise=0, clear=0.06):
         """A* from `start` (leaving along d0) to any node in `goals`
         ({node: set of allowed arrival direction indices, or None for any}). `min_leg`: length
         between two bends; `min_end`: length between the last bend and the goal; `low`: elevation
         below which the pipe is too near grade; `walk`: elevation below which a level run blocks the
-        way; `rise`: vertical direction (+1 / -1) to avoid."""
+        way; `rise`: vertical direction (+1 / -1) to avoid; `clear`: from the centreline to the vessel it serves."""
         # plain Python values: reading single cells of numpy arrays is what a search spends its time on
         X, Y, Z = self.xs.tolist(), self.ys.tolist(), self.zs.tolist()
         nx, ny, nz = self.nx, self.ny, self.nz
@@ -275,7 +277,7 @@ class Router:
                         break
                     ij = m[0] * ny + m[1]
                     q = ij * nz + m[2]
-                    if not open_[q] and not self.passable(m, owners, near_pts):
+                    if not open_[q] and not self.passable(m, owners, near_pts, clear):
                         break
                     step = abs(X[m[0]] - X[p[0]]) if dx else abs(Y[m[1]] - Y[p[1]]) if dy else abs(Z[m[2]] - Z[p[2]])
                     run += step

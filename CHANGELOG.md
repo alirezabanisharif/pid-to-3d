@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.14.0 - 2027-01-02
+
+* **Pipes keep clear of the vessel they serve.** A condensate riser could run 70 mm beside its own exchanger, so that it seemed to
+  come out of the shell. Pipe and insulation now stay 100 mm from every vessel and its supports, its own one included.
+* **Saddles know the nozzles.** The two supports of a lying vessel were drawn at a fixed place, and a flange under the vessel could
+  end up in one. Now they stand clear of the flanges below the vessel, and the router goes round them.
+* **No needless loops.** A control-valve station a little below its nozzle made the line climb and come down again. The station now
+  takes a height that fits, and a step aside and back is taken out where the straight way is free.
+* **Support posts** no longer stand in the flanges or valves of a line below them, or under a handwheel.
+* The report has a check for each of these: too near a vessel or saddle, needless loop, post in a pipe, flange, valve or
+  equipment.
+
 ## 0.13.1 - 2027-01-02
 
 * The check of the isometrics' bills of materials against the take-off now compares line by line, with the type, sizes, pressure

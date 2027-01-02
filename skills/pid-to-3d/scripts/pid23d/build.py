@@ -54,6 +54,7 @@ class Model3D:
             equipment.apply(pid_model, routing_input, self.cfg.get("vendor_equipment") or {},
                             self.issues, self.notes)
         self.notes += structure.frames(routing_input)
+        self.notes += structure.piers(routing_input)
         self.valves = vendor.valves(self.cfg.get("vendor_valves") or {}, pid_model["nodes"], self.issues, self.notes)
         self.reliefs = vendor.relief_valves(self.cfg.get("relief_valves") or {}, pid_model["nodes"], self.notes)
         self.valve_sizes = valve_sizes(self.cfg.get("valve_sizes") or {})
@@ -636,7 +637,7 @@ class Model3D:
             self.issues.add("ERROR", f'{a.get("tag") or p["tag"]}', "no route found between "
                             f'{self._tname(a)} and {self._tname(b)}')
             return
-        trunk = _polyline(a, pts, b)
+        trunk = self._straighten(_polyline(a, pts, b), low, A, owners, near, b["kind"] == "offpage")
         R.occupy(trunk, S.od_m(p["size"]), idx)
         leg = {"pts": trunk, "start": a, "end": b, "net": p, "tees": [], "parent": None, "nodes": nodes, "low": low}
         self.legs.append(leg)
@@ -673,6 +674,30 @@ class Model3D:
             parent["tees"].append({"J": J, "child": child})
             self.legs.append(child)
             tree.append(child)
+
+    def _straighten(self, pts, low, A, owners, near, to_limit):
+        """Take out a step aside and back where the straight way is free (the router can leave one at a battery limit)."""
+        R = self.router
+        i = 1                                       # the pipe on the nozzles at both ends stays
+        while i + (3 if to_limit else 4) < len(pts):
+            p0, p1, p2, p3 = (vec(p) for p in pts[i:i + 4])
+            a, c = p1 - p0, p3 - p2
+            i += 1
+            if not (on_axis(a) and on_axis(c) and on_axis(p2 - p1)) or a @ c > -1e-9 or np.linalg.norm(np.cross(a, c)) > 1e-6:
+                continue
+            k = min(np.linalg.norm(a), np.linalg.norm(c))
+            if k > 1.0 or _dist(p1, p2) > 3.0 or low and _dist_point_seg(low["a"], p1, p2) < 0.05:
+                continue
+            x, y = p1 - unit(a) * k, p2 - unit(a) * k
+            new = simplify(pts[:i] + [tuple(np.round(x, 3)), tuple(np.round(y, 3))] + pts[i + 2:])
+            legs = [_dist(p, q) for p, q in zip(new, new[1:])]
+            n0, n1 = R.node(x), R.node(y)
+            ax = int(np.argmax(np.abs(y - x)))
+            cells = [tuple(q if j == ax else n0[j] for j in range(3)) for q in range(min(n0[ax], n1[ax]), max(n0[ax], n1[ax]) + 1)]
+            if len(new) < len(pts) and min(legs[1:-1], default=9) >= 2 * A and min(legs[0], legs[-1]) >= A \
+                    and math.dist(R.xyz(n0), x) < 0.01 and all(R.passable(q, owners, near, A) for q in cells):
+                pts, i = new, 1
+        return pts
 
     def _via_station(self, t, goals, owners, idx, near, A, min_end, nodes, p):
         """Route by way of a free straight run at grade for the control valve of this leg (operated and
@@ -732,28 +757,39 @@ class Model3D:
         Q = np.array([P]) if t["kind"] == "nozzle" else gp
         cands = [(c + 0.3 * float(np.abs(Q - vec(R.xyz(u))).sum(1).min()), z, u, v) for c, z, u, v in cands]
         done, best = [], None
+
+        def route(u, v):
+            nonlocal best
+            a, b = vec(R.xyz(u)), vec(R.xyz(v))
+            d = unit(b - a)
+            first = self._search(t, {u: {dir_index(d)}}, owners, idx, near, 2 * A, 0.0, strict=True)
+            if first is None:
+                return
+            saved = R.pipe.copy()
+            R.occupy(simplify([tuple(t["P"])] + first + [tuple(b)]), S.od_m(size), idx, keep_free=[tuple(b)])
+            second = self._search({"P": b, "d": d, "size": size, "rise": t.get("rise", 0), "tag": t.get("end_tag") or t.get("tag")},
+                                  goals, owners, idx, near, 2 * A, min_end, strict=True)
+            R.pipe = saved
+            if second is None:
+                return
+            pts = simplify([tuple(t["P"])] + first + second)
+            c = sum(_dist(x, y) for x, y in zip(pts, pts[1:])) + BEND * (len(pts) - 2)
+            c += 0.3 * float(np.abs(Q - a).sum(1).min())
+            if best is None or c < best[0] - 1e-6:
+                best = (c, first + second, {"a": a, "b": b, "A": A, "ids": {i["id"] for i in group}}, (u, v))
+
         for c, _, u, v in sorted(cands):            # the cheapest route by way of the nearest places
             if len(done) == 6 or (best and c >= best[0]):
                 break
             if any(_dist(R.xyz(u), R.xyz(x)) + _dist(R.xyz(v), R.xyz(y)) < 1.0 for x, y in done):
                 continue
             done.append((u, v))
-            a, b = vec(R.xyz(u)), vec(R.xyz(v))
-            d = unit(b - a)
-            first = self._search(t, {u: {dir_index(d)}}, owners, idx, near, 2 * A, 0.0, strict=True)
-            if first is None:
-                continue
-            saved = R.pipe.copy()
-            R.occupy(simplify([tuple(t["P"])] + first + [tuple(b)]), S.od_m(size), idx, keep_free=[tuple(b)])
-            second = self._search({"P": b, "d": d, "size": size, "rise": t.get("rise", 0)}, goals, owners, idx, near, 2 * A, min_end, strict=True)
-            R.pipe = saved
-            if second is None:
-                continue
-            pts = simplify([tuple(t["P"])] + first + second)
-            c = sum(_dist(x, y) for x, y in zip(pts, pts[1:])) + BEND * (len(pts) - 2)
-            c += 0.3 * float(np.abs(Q - a).sum(1).min())
-            if best is None or c < best[0]:
-                best = (c, first + second, {"a": a, "b": b, "A": A, "ids": {i["id"] for i in group}})
+            route(u, v)
+        if best:                                    # another level there may save the bends of a step to the nozzle
+            u0, v0 = best[3]
+            for _, _, u, v in sorted(cands):
+                if (u[:2], v[:2]) == (u0[:2], v0[:2]) and u != u0:
+                    route(u, v)
         if best is None:
             return None, None
         a, b = best[2]["a"], best[2]["b"]           # kept free for the station, its bypass and the actuator
@@ -786,8 +822,12 @@ class Model3D:
         od = S.od_m(t.get("end_size") or t["size"])
         low = S.RULES["bop_min"] + od / 2 - 1e-6
         kw = {"low": low, "walk": S.RULES["headroom_walkway"] + od / 2 - 1e-6, "rise": t.get("rise", 0)}
+        tag = t.get("end_tag") or t.get("tag") or ""
+        clear = od / 2 + (S.insulation_m(tag.split("-")[-1]) if tag.count("-") >= 4 else 0.0) + S.RULES["clear_vessel"]
         try:
-            path = R.search(start, t["d"], goals, owners, near, min_leg=min_leg, min_end=min_end, **kw)
+            path = R.search(start, t["d"], goals, owners, near, min_leg=min_leg, min_end=min_end, clear=clear, **kw)
+            if path is None:                        # no room: nearer to the vessel it serves, which the checks then say
+                path = R.search(start, t["d"], goals, owners, near, min_leg=min_leg, min_end=min_end, **kw)
             if path is None and not strict:         # the short leg is then reported with the elbows
                 path = R.search(start, t["d"], goals, owners, near, **kw)
             if path is None and not strict:
@@ -1671,7 +1711,7 @@ class Model3D:
     # ================================================================ supports
     def _supports(self):
         racks = [e for e in self.ri["equipment"] if e["type"] == "rack"]
-        self.supports = []
+        self.supports, none = [], []
         for leg in self.legs:
             if leg.get("underground") is not None:
                 continue
@@ -1724,13 +1764,16 @@ class Model3D:
                             continue
                         q = self._post_place(a, u, L, float(np.linalg.norm(p - a)), c)
                         if q is None:
-                            self.issues.add("WARN", c["tag"], f"no room for a support post under the pipe near "
-                                            f"{_fmt(p)}: hang it or support it from steel")
+                            none.append((c, p, sp))
                             continue
                         p = q
                         typ = "grade support" if p[2] < 1.2 else "pipe support (T-post / steel)"
                         self.supports.append({"at": r3(p), "type": typ, "tag": c["tag"],
                                               "size": c["size"]})
+
+        for c, p, sp in none:                       # a short piece is carried by its neighbours
+            if not any(s["tag"] == c["tag"] and math.dist(s["at"], p) < sp / 2 for s in self.supports):
+                self.issues.add("WARN", c["tag"], f"no room for a support post under the pipe near {_fmt(p)}: hang it or support it from steel")
 
     def _number_supports(self):
         """PS-001 ... in line order, and the height of the posts that stand on grade."""
@@ -1808,19 +1851,29 @@ class Model3D:
                if e["type"] not in ("rack", "road") and e.get("base_el", 0) < a[2]]
         eqs += [(*lo[:2], *hi[:2]) for _, lo, hi in structure.steel(self.ri) if lo[2] < a[2]]
         z = a[2] - S.od_m(pipe["size"]) / 2
-        low = [(vec(c["ep1"]), vec(c["ep2"]), S.od_m(c["size"]) / 2) for c in self.components
-               if c is not pipe and c["type"] in ("PIPE", "VALVE", "FLANGE", "ELBOW", "REDUCER", "TEE")
-               and c.get("ep2") is not None and min(c["ep1"][2], c["ep2"][2]) < z - 0.05]
+        low, wheels = [], []                            # what hangs below the top of the post, flanges of its own line too
+        for c in self.components:
+            if c is pipe or c.get("ep2") is None or c["type"] not in ("PIPE", "VALVE", "FLANGE", "ELBOW", "REDUCER", "TEE", "STRAINER", "MISC"):
+                continue
+            r = S.flange(c["size"], c.get("cls"))["od"] / 2 if c["type"] in ("VALVE", "FLANGE", "STRAINER", "MISC") and not c.get("small") \
+                else S.od_m(c["size"]) / 2
+            e1, e2 = vec(c["ep1"]), vec(c["ep2"])
+            if min(e1[2], e2[2]) - (r if abs(e1[2] - e2[2]) < 0.05 else 0) < z - 0.01:
+                low.append((e1, e2, r + 0.12 if r > S.od_m(c["size"]) / 2 else r + 0.1))
+                if c["type"] == "VALVE" and abs(e1[2] - e2[2]) > 0.05 and not c.get("small") and c.get("vtype") != "check":
+                    w = valve_size(c.get("vtype"), c["size"], S.od_m(c["size"]), c.get("vdim"))
+                    wheels.append((e1, e2, w["wheel"] + w["W"] / 2 + 0.1))         # its handwheel may point to any side
 
-        def free(p):
+        def free(p, low):
             if any(x0 - 0.1 < p[0] < x1 + 0.1 and y0 - 0.1 < p[1] < y1 + 0.1 for x0, y0, x1, y1 in eqs):
                 return False
             f = vec([p[0], p[1], 0])
-            return all(_dist_point_seg(f, vec([*e1[:2], 0]), vec([*e2[:2], 0])) > r + 0.1 for e1, e2, r in low)
-        for d in np.arange(0, L, 0.1):
-            for t in (s - d, s + d):
-                if (d == 0 or 0.1 <= t <= L - 0.1) and free(a + u * t):
-                    return a + u * t
+            return all(_dist_point_seg(f, vec([*e1[:2], 0]), vec([*e2[:2], 0])) > r for e1, e2, r in low)
+        for what in (low + wheels, low) if wheels else (low,):
+            for d in np.arange(0, L, 0.1):
+                for t in (s - d, s + d):
+                    if (d == 0 or 0.1 <= t <= L - 0.1) and free(a + u * t, what):
+                        return a + u * t
         return None
 
     # ================================================================ checks
@@ -1882,6 +1935,7 @@ class Model3D:
         solid = [(c, vec(c["ep1"]), vec(c["ep2"])) for c in self.components if c.get("ep2") is not None]
         solid += [(None, p - vec([0, 0, 3]), p + vec([0, 0, 3])) for e in self.ri["equipment"]
                   if e["type"] not in ("rack", "road") for p in [vec(list(np.mean(e["footprint"], axis=0)) + [e["top_el"] - 3])]]
+        solid += [({"type": "POST", "size": 6}, vec([*s["at"][:2], 0]), vec([*s["at"][:2], s["post"]])) for s in self.supports if s.get("post")]
         free = {}
         for v, a, b in solid[:]:
             if v is None or v["type"] != "VALVE" or v.get("vtype") == "check":

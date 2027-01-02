@@ -5,7 +5,7 @@ frames() gives it four columns that miss the equipment below and its neighbours,
 under each saddle. The steel is assumed, not designed: it shows the space and keeps the pipes out of it.
 """
 from .router import Router
-from .standards import od_m, size_in
+from .standards import RULES, flange, od_m, size_in
 
 COLUMN, BEAM_W, BEAM_H, SADDLE = 0.25, 0.2, 0.25, 0.25          # m
 MARGINS = (0.5, 0.75, 1.0, 1.25, 1.5)                          # columns outside the equipment, m
@@ -31,6 +31,37 @@ def _saddles(e, box, nozzles):
         at = [(lo + hi) / 2 + s * f * L for f in (0.3, 0.25, 0.35, 0.2, 0.4, 0.15)]
         out.append(next((p for p in at if all(abs(p - q) > r for q, r in down)), at[0]))
     return i, out
+
+
+PIER = 0.3                      # m, along the vessel
+
+
+def piers(ri):
+    """Add e["saddles"] = [{c, size}] to every lying vessel on grade: two supports, clear of its bottom nozzles."""
+    notes = []
+    for e in ri["equipment"]:
+        if e["type"] not in ("horizontal_vessel", "heat_exchanger") or e.get("vendor") or e.get("frame") or e.get("base_el", 0) < 0.05:
+            continue
+        x0, y0, x1, y1 = me = Router.bbox(e["footprint"])
+        i = 0 if x1 - x0 >= y1 - y0 else 1
+        D, mid = e["top_el"] - e["base_el"], (me[i] + me[i + 2]) / 2
+        L = me[i + 2] - me[i] - D * 0.5
+        down = [(n["E"] if i == 0 else n["N"], flange(size_in(n.get("size"), 4), None)["od"] / 2) for n in ri["nozzles"]
+                if n["equipment"] == e["tag"] and n["dir"][2] < -0.5]
+        room = lambda p: min([abs(p - q) - r - PIER / 2 for q, r in down] or [9.0])
+        e["saddles"] = []
+        for s in (-1, 1):
+            at = [mid + s * f * L for f in (0.3, 0.27, 0.33, 0.24, 0.36, 0.21, 0.39, 0.18, 0.42, 0.15)]
+            p = next((p for p in at if room(p) >= RULES["clear_vessel"]), None)
+            if p is None:
+                p = max(at, key=room)
+                notes.append(f"{e['tag']}: no place for a saddle {RULES['clear_vessel'] * 1000:.0f} mm clear of the flanges below the vessel: "
+                             "move a nozzle")
+            z = e["base_el"] + D * 0.2                      # up into the round shell
+            c, size = [0, 0, z / 2], [PIER, PIER, z]
+            c[i], c[1 - i], size[1 - i] = p, (me[1 - i] + me[3 - i]) / 2, D * 0.8
+            e["saddles"].append({"c": [round(v, 3) for v in c], "size": [round(v, 3) for v in size]})
+    return notes
 
 
 def frames(ri):

@@ -35,6 +35,9 @@ PT 25 mm, E 40 mm, C 40 mm, S 50 mm.
 | Swing check valve | not in a vertical line with downward flow | API 594; valve vendor data |
 | Line-to-line clearance | 25 mm between outside of pipe / flange / insulation | Bausbacher & Hunt (pipe-rack spacing) |
 | Clash with equipment | the drawn body of every pipe, fitting, flange and valve, with its stem and handwheel, against the body of every piece of equipment, the one it is connected to as well | - |
+| Pipe beside a vessel | 100 mm between the outside of pipe and insulation and a vessel or its saddles, the vessel it serves included; the pipe on the nozzle itself is exempt | piping layout practice |
+| Needless loop | a pipe goes aside and back, and the straight way is free: reported; the step down to a control-valve station is exempt | piping layout practice |
+| Support posts | no post in a pipe, flange, valve or equipment | - |
 | Room round a handwheel | 75 mm | ABS Guide for Ergonomic Notations 4/10.3.5 |
 | Headroom over roads | 5.0 m bottom of pipe | layout input / plant standard |
 | Headroom over walkways | 2.1 m bottom of pipe: reported when more than 2 m of level pipe runs lower, away from equipment and outside a control-valve station (a pump suction: as a note) | OSHA 1910; PIP PNE00003 |
@@ -141,6 +144,8 @@ quantities; a structural engineer designs the steel, the anchors and the clips.
   station stays at grade. Pump suctions avoid rising towards the pump.
 * Each valve, flange and gasket has the class of its own line number, also where two classes meet in
   one run (spec break). Flanges that mate a vendor's valve of another class have the valve's class.
+* A lying vessel on grade gets two saddles, near 0.2 L from its ends, moved along the vessel until they are 100 mm clear of the
+  flanges of the nozzles below it. They are assumed: with the vessel drawing, use its own.
 * Battery limits: process lines on the lower rack tier, utilities and flare lines on the upper
   tier, at the rack ends; underground drains drop below grade.
 

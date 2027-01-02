@@ -88,7 +88,8 @@ def solids(e, skirt=False):
         half = ((x1 - x0) if i == 0 else (y1 - y0)) / 2 - r / 2
         a[i] -= half
         b[i] += half
-        return [("cyl", a, b, r, r / 2)]
+        return [("cyl", a, b, r, r / 2)] + [("box", np.subtract(p["c"], np.array(p["size"]) / 2), np.add(p["c"], np.array(p["size"]) / 2))
+                                            for p in e.get("saddles", [])]
     if e["type"] in VERTICAL or round_footprint(e):
         r = min(x1 - x0, y1 - y0) / 2
         z0 = e.get("bottom_el", z0)                 # above its skirt
@@ -108,7 +109,7 @@ def depth(P, s):
     over = np.maximum(-t, t - L)
     if dish:                                        # elliptical heads
         k = np.clip(over / dish, 0, 1)
-        return np.where(over < dish, r * np.sqrt(1 - k * k) - rho, -(over - dish))
+        return np.where(over < dish, r * np.sqrt(1 - k * k) - rho, np.minimum(r - rho, -(over - dish)))
     return np.minimum(r - rho, -over)
 
 

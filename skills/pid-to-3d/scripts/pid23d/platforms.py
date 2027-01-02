@@ -13,7 +13,7 @@ import math
 import numpy as np
 
 from . import rings, standards as S
-from .envelope import LYING, VERTICAL, operator, solids
+from .envelope import VERTICAL, operator, solids
 from .router import Router
 from .shapes import valve_size
 
@@ -61,14 +61,6 @@ class _Space:
                 self.items += _rack(e, bx)
             else:
                 self.items += solids(e, skirt=True)
-                if e["type"] in LYING and not e.get("vendor") and not e.get("frame"):        # its saddles
-                    i = 0 if bx[2] - bx[0] >= bx[3] - bx[1] else 1
-                    lo, hi = np.array([bx[0], bx[1], 0.0]), np.array([bx[2], bx[3], e["base_el"]])
-                    L, mid = (hi - lo)[i] - (e["top_el"] - e["base_el"]) * 0.5, (lo[i] + hi[i]) / 2
-                    for f in (-0.3, 0.3):
-                        a, b = lo.copy(), hi.copy()
-                        a[i], b[i] = mid + f * L - 0.15, mid + f * L + 0.15
-                        self.items.append(("box", a, b))
                 if e["type"] in VERTICAL and e.get("bottom_el", e.get("base_el", 0)) > 0 and not e.get("frame"):
                     c = [(bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2]
                     self.items.append(("cyl", np.array([*c, 0.0]), np.array([*c, e.get("bottom_el", e["base_el"])]), (bx[2] - bx[0]) / 2, 0))

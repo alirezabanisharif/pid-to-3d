@@ -138,7 +138,7 @@ A handwheel above the reach from grade that could not come down gets a platform.
 | Pipe | 4" STD wall, BE (ASME B36.10M) | 42.6 | m |
 | Pipe | 6" STD wall, BE (ASME B36.10M) | 5.8 | m |
 | Platform | removable platform: anchor bolts of the posts | 32 | pc |
-| Platform | removable platform: bracing of the posts (assumed) | 32.5 | m |
+| Platform | removable platform: bracing of the posts (assumed) | 32.2 | m |
 | Platform | removable platform: channel frame 100 mm (assumed) | 9.9 | m |
 | Platform | removable platform: fixed ladder | 10.3 | m |
 | Platform | removable platform: floor grating 30 mm | 2.3 | m2 |
