@@ -108,11 +108,36 @@ def test_line_number_goes_on_behind_a_drain_and_a_reducer():
 
 
 def test_bom_check(tmp_path):
-    a, b = tmp_path / "bom.csv", tmp_path / "mto.csv"
-    a.write_text('iso,line,pt,description,size,qty,unit\nI1,L1,1,"PIPE, SMLS","3""",2.5,M\nI1,L1,2,ELBOW 90 DEG LR,"3""",2,EA\n'
-                 'I2,L2,1,"PIPE, SMLS","3""",1.0,M\nI2,L2,2,ELBOW 90 DEG LR,"3""",1,EA\n')
-    b.write_text('category,description,qty,unit\nPipe,"3"" STD wall",3.5,m\nElbow,"3"" 90 deg LR, BW",4,pc\n'.replace('LR, BW"', 'LR BW"'))
-    assert bomcheck.differences(bomcheck.compare(a, b)) == [("Elbow", '3"', 3.0, 4.0, "pc")]
+    """The two cases a user found: a valve on the wrong line, and a PN 16 check valve listed as a PN 10 gate valve."""
+    bom, mto = tmp_path / "bom.csv", tmp_path / "mto.csv"
+    iso = ['I1,L1,1,"PIPE, SMLS, BE, 88.9 x 3.2 MM, EN 10220",DN80,2.5,M', 'I1,L1,2,"CHECK VALVE, FL RF PN16, EN 558",DN80,1,EA',
+           'I1,L1,3,"GATE VALVE HV-1, FL RF PN16, EN 558",DN80,1,EA', 'I1,L1,4,"STUD BOLT SET 8 x M16 x 90 MM, 2 NUTS EACH",DN80,4,SET',
+           'I2,L2,1,"PIPE, SMLS, BE, 88.9 x 3.2 MM, EN 10220",DN80,1.0,M', 'I2,L2,2,"REDUCER ECC., BW, EN 10253-2",DN80xDN50,1,EA',
+           'I2,L2,3,"PIPE SUPPORT (T-POST / STEEL): PS-1, PS-2",DN80,2,EA']
+    mto.write_text('line,class,category,description,size_in,qty,unit\n'
+                   'L1,P,Pipe,"DN80 88.9 x 3.2 mm, BE (EN 10220)",3,2.49,m\n'
+                   'L1,P,Valve,"DN80 check valve, flanged RF PN 16, F-F 310 mm (EN 558)",3,1,pc\n'
+                   'L1,P,Valve,"DN80 gate valve HV-1, flanged RF PN 16, F-F 180 mm (EN 558)",3,1,pc\n'
+                   'L1,P,Bolting,DN80 PN 16: 8 stud bolts M16 x 90 mm with 2 nuts each (set),3,4,set\n'
+                   'L2,P,Pipe,"DN80 88.9 x 3.2 mm, BE (EN 10220)",3,1.0,m\n'
+                   'L2,P,Reducer,"DN80 x DN50 eccentric, BW (EN 10253-2)",3,1,pc\n'
+                   'L2,P,Support,pipe support (T-post / steel),3,2,pc\n'
+                   'L2,P,Support,"post of the supports, grade to underside of pipe",,3.1,m\n')
+
+    def off(*change):
+        bom.write_text("\n".join(["iso,line,pt,description,size,qty,unit"] + iso).replace(*change) + "\n")
+        rows = bomcheck.compare(bom, mto)
+        bad = bomcheck.differences(rows)
+        bomcheck.write(tmp_path / "check.md", rows, bad)
+        return [(r["line"], r["item"], r["size"], r["rating"], r["tag"], r["iso"] - r["takeoff"]) for r in bad]
+    assert off("", "") == [] and "All items agree" in (tmp_path / "check.md").read_text()
+    assert off('I1,L1,2,"CHECK', 'I2,L2,9,"CHECK') == [("L1", "Check valve", "DN80", "PN 16", "", -1),
+                                                       ("L2", "Check valve", "DN80", "PN 16", "", 1)]
+    assert off("CHECK VALVE, FL RF PN16", "GATE VALVE, FL RF PN10") == [("L1", "Check valve", "DN80", "PN 16", "", -1),
+                                                                     ("L1", "Gate valve", "DN80", "PN 10", "", 1)]
+    assert "## Differences" in (tmp_path / "check.md").read_text()
+    assert [d[4] for d in off("HV-1", "HV-2")] == ["HV-1", "HV-2"]
+    assert len(off("3.2 MM", "4 MM")) == 4 and len(off("8 x M16", "4 x M16")) == 2 and len(off("ECC.", "CONC.")) == 2
 
 
 def test_relief_valve_to_the_open_keeps_the_size_and_number_of_its_outlet():

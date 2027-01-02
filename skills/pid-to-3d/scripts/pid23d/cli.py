@@ -141,12 +141,12 @@ def main(argv=None):
             return 2
         bom = os.path.join(out, "bom.csv")
         if os.path.exists(bom):
-            rows = bomcheck.compare(bom, os.path.join(a.out, f"{name}_mto_total.csv"))
+            rows = bomcheck.compare(bom, os.path.join(a.out, f"{name}_mto.csv"))
             off = bomcheck.differences(rows)
             path = os.path.join(a.out, f"{name}_bom_check.md")
             bomcheck.write(path, rows, off)
             print(f"isometric bills of materials against the take-off: {len(rows)} items, "
-                  + (f"{len(off)} DO NOT ADD UP" if off else "all add up") + f" -> {path}")
+                  + (f"{len(off)} DO NOT AGREE" if off else "all agree") + f" -> {path}")
     return 1 if err else 0
 
 

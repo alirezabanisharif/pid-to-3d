@@ -243,8 +243,9 @@ positions and the nozzle elevations.
 ## Is the BOM the same as the material list?
 
 They count the same parts in two ways. The **material take-off** counts the whole unit. The **bill of materials** on
-an isometric counts one line. With `--iso`, the tool adds up all the isometrics, compares the sum with the take-off item by item
-and writes the result to `<name>_bom_check.md`
+an isometric counts one line. With `--iso`, the tool compares the two line by line: type, size,
+pressure class and tag of each part. So it also finds a valve on the wrong line, or a PN 16 check valve that became a PN 10
+gate valve. The result is in `<name>_bom_check.md`
 ([example](skills/pid-to-3d/examples/flare-ko-drum/output/flare_ko_drum_unit_bom_check.md)).
 
 ## Inputs

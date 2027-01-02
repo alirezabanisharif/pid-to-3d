@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.1 - 2027-01-02
+
+* The check of the isometrics' bills of materials against the take-off now compares line by line, with the type, sizes, pressure
+  class and tag of each part, the pipe wall and the bolts. Before, it added up all lines by kind and size, so it missed a valve
+  on the wrong line, or a check valve of one class replaced by a gate valve of another. Reported by a user of the tool.
+* Small drain and vent valves: globe, plug and check types get their own SKEY in the PCF instead of that of a gate valve, and
+  the take-off names their tag.
+
 ## 0.13.0 - 2027-01-01
 
 * **Valves come down.** A valve out of reach moves along its own line to where it is worked from grade, in P&ID order, when the line

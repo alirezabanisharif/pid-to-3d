@@ -64,7 +64,7 @@ Needs Python 3.10+, numpy, PyYAML (only for a YAML config).
    * `<name>_pcf/*.pcf`: one ISOGEN PCF per line (mm, plant coordinates) for isometric software;
    * `<name>_mto.csv` (per line) and `<name>_mto_total.csv`;
    * `<name>_3d_check.md`: findings with their rule, passed checks, line list, MTO;
-   * `<name>_bom_check.md` (with `--iso`): the sum of the isometrics' bills of materials against the take-off;
+   * `<name>_bom_check.md` (with `--iso`): the isometrics' bills of materials against the take-off, by line, type, size, class and tag;
    * `<name>_3d_model.json`: every component with coordinates (for other tools).
    In the reply: lines and components count, errors / warnings and what they mean, assumptions
    (piping class -> rating, insulation thickness, tie-ins), and that this is a preliminary model.

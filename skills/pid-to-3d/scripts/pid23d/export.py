@@ -196,7 +196,7 @@ def mto(m):
                 ff = math.dist(c["ep1"], c["ep2"]) * 1000
                 extra = f" {c['item_tag']}" if c.get("item_tag") else ""
                 if c.get("small"):
-                    add(("Valve", f"{sz(s)} {vt} valve, " + ("small bore, per piping class"
+                    add(("Valve", f"{sz(s)} {vt} valve{extra}, " + ("small bore, per piping class"
                          if S.is_pn(cls) else "socket weld / threaded, Class 800 (API 602)"), s), 1, "pc")
                 elif vt == "control":
                     add(("Valve", f"{sz(s)} control valve{extra}, {r}, F-F {ff:.0f} mm "

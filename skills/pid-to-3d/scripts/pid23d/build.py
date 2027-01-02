@@ -1546,7 +1546,8 @@ class Model3D:
                     v1 = v0 + br * (self.valve_sizes.get((vt, SMALL, bs), {}).get("L")
                                     or S.valve_ff(vt, bs, pl.get("cls", "A")))
                     comps.append(self._comp("VALVE", r3(v0), r3(v1), bs, tag, vtype=vt,
-                                            skey="VBSW" if vt == "ball" else "VTSW", small=True,
+                                            skey={"gate": "VT", "globe": "VG", "ball": "VB", "plug": "VP",
+                                                  "check": "CK"}.get(vt, "VV") + "SW", small=True,
                                             role="instrument" if inst else "drain",
                                             **({"instrument": inst} if inst else {}),
                                             **({"item_tag": vtag} if vtag else {})))
