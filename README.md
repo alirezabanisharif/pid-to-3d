@@ -228,7 +228,11 @@ pid23d --pid unit_model.json --layout unit_routing_input.json --config piping.ya
 `--iso` runs [pcf-to-iso](https://github.com/alirezabanisharif/pcf-to-iso) on the PCF files of the run and puts the
 drawings in `out/<name>_iso`. The two stay separate tools: each also works alone. pcf-to-iso must be installed or
 lie next to this repository; otherwise give its folder with `--iso-tool`. `--iso-config` is its config (title block).
-pcf-to-iso is not public yet; everything else here works without it.
+Install it the same way:
+
+```bash
+pip install git+https://github.com/alirezabanisharif/pcf-to-iso.git
+```
 
 ### No plot plan yet
 
